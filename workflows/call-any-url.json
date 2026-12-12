@@ -1,0 +1,113 @@
+{
+  "aeonium": "1.0",
+  "name": "Call any URL",
+  "category": "Developer",
+  "description": "The blank API Request card with its URL supplied by another node. Change the text to call anything.",
+  "order": 1,
+  "nodes": [
+    {
+      "id": "url",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "URL",
+      "pos": [
+        40,
+        200
+      ],
+      "values": {
+        "value": "https://httpbin.org/get"
+      }
+    },
+    {
+      "id": "req",
+      "type": "api.request",
+      "kind": "api",
+      "title": "API Request",
+      "pos": [
+        440,
+        189
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://httpbin.org/get",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": []
+      },
+      "outputs": [
+        {
+          "name": "response",
+          "type": "json",
+          "path": "$"
+        },
+        {
+          "name": "status",
+          "type": "integer",
+          "path": "$status"
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Response",
+      "pos": [
+        880,
+        40
+      ],
+      "values": {
+        "view": "json"
+      }
+    },
+    {
+      "id": "code",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Status code",
+      "pos": [
+        880,
+        313
+      ],
+      "values": {
+        "view": "text"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "url",
+        "value"
+      ],
+      "to": [
+        "req",
+        "url"
+      ]
+    },
+    {
+      "from": [
+        "req",
+        "response"
+      ],
+      "to": [
+        "body",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "req",
+        "status"
+      ],
+      "to": [
+        "code",
+        "value"
+      ]
+    }
+  ]
+}

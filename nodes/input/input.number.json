@@ -1,0 +1,23 @@
+{
+  "type": "input.number",
+  "title": "Number",
+  "category": "Input",
+  "kind": "builtin",
+  "op": "number",
+  "description": "A number.",
+  "fields": [
+    {
+      "name": "value",
+      "label": "Value",
+      "widget": "number",
+      "default": 0
+    }
+  ],
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "number"
+    }
+  ]
+}

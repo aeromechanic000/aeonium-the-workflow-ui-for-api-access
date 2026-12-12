@@ -1,0 +1,38 @@
+{
+  "type": "dev.httpbin_post",
+  "title": "HTTP Echo",
+  "category": "Developer",
+  "kind": "api",
+  "description": "Echoes what you send; good for debugging requests.",
+  "docs": "",
+  "api": {
+    "method": "POST",
+    "url": "https://httpbin.org/post",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "message",
+        "in": "body",
+        "type": "string",
+        "value": "hello"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "echo",
+      "type": "json",
+      "path": "json"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

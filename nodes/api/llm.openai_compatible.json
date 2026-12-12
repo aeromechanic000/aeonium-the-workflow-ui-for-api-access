@@ -1,0 +1,67 @@
+{
+  "type": "llm.openai_compatible",
+  "title": "OpenAI-compatible",
+  "category": "LLM",
+  "kind": "api",
+  "description": "Any OpenAI-style server (vLLM, SGLang, LM Studio ...). Edit the URL.",
+  "docs": "",
+  "api": {
+    "method": "POST",
+    "url": "http://localhost:8000/v1/chat/completions",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 180,
+    "params": [
+      {
+        "name": "model",
+        "in": "body",
+        "type": "string",
+        "value": "your-model",
+        "required": true
+      },
+      {
+        "name": "system",
+        "in": "body",
+        "type": "string",
+        "value": "You are a helpful assistant.",
+        "target": "messages.0.content",
+        "set": {
+          "messages.0.role": "system"
+        }
+      },
+      {
+        "name": "prompt",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "target": "messages.1.content",
+        "set": {
+          "messages.1.role": "user"
+        },
+        "required": true,
+        "multiline": true
+      },
+      {
+        "name": "temperature",
+        "in": "body",
+        "type": "number",
+        "value": ""
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "path": "choices.0.message.content"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

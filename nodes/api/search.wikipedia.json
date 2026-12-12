@@ -1,0 +1,43 @@
+{
+  "type": "search.wikipedia",
+  "title": "Wikipedia Summary",
+  "category": "Search",
+  "kind": "api",
+  "description": "Summary of an article. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/{title}",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "title",
+        "in": "path",
+        "type": "string",
+        "value": "Aeonium arboreum"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "summary",
+      "type": "string",
+      "path": "extract"
+    },
+    {
+      "name": "thumbnail",
+      "type": "image",
+      "path": "thumbnail.source"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

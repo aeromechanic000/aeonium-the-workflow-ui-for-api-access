@@ -1,0 +1,151 @@
+import json
+from urllib.parse import urlsplit
+
+from flask import (Blueprint, Response, abort, current_app, jsonify, render_template, request,
+                   send_from_directory, stream_with_context)
+
+from .engine import WorkflowError, execute
+from .library import LibraryError, NotFound
+from .registry import NodeError
+
+bp = Blueprint("aeonium", __name__)
+
+
+def registry():
+    return current_app.extensions["registry"]
+
+
+@bp.before_app_request
+def guard():
+    # Block DNS-rebinding when bound to loopback.
+    if current_app.config["BIND_HOST"] in ("127.0.0.1", "localhost", "::1"):
+        if urlsplit("//" + request.host).hostname not in ("127.0.0.1", "localhost", "::1"):
+            abort(403)
+    # Requiring JSON forces a CORS preflight, so other websites cannot trigger actions.
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and not request.is_json:
+        abort(415)
+
+
+ACCENT_PRESETS = [
+    ("Atropurpureum", "#8e4585"), ("Leaf", "#5f8f4e"), ("Ocean", "#2f7fbf"),
+    ("Amber", "#d98324"), ("Rose", "#d6456b"), ("Slate", "#5b6b82"),
+]
+
+CSP = ("default-src 'self'; img-src 'self' data: https: http:; media-src 'self' data: https: http:; "
+       "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; "
+       "object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+
+
+@bp.after_app_request
+def security_headers(response):
+    response.headers.setdefault("Content-Security-Policy", CSP)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    return response
+
+
+@bp.get("/")
+def index():
+    return render_template("index.html", presets=ACCENT_PRESETS)
+
+
+@bp.get("/favicon.ico")
+def favicon():
+    return send_from_directory(current_app.static_folder + "/img", "favicon.ico")
+
+
+def node_payload():
+    return {"nodes": list(registry().nodes.values()), "errors": registry().errors}
+
+
+@bp.get("/api/nodes")
+def list_nodes():
+    return jsonify(node_payload())
+
+
+@bp.post("/api/nodes/reload")
+def reload_nodes():
+    registry().reload()
+    return jsonify(node_payload())
+
+
+@bp.post("/api/nodes/install")
+def install_node():
+    try:
+        node = registry().install(request.get_json())
+    except NodeError as exc:
+        return jsonify(error=str(exc)), 400
+    return jsonify(node=node, **node_payload())
+
+
+@bp.delete("/api/nodes/<node_type>")
+def uninstall_node(node_type):
+    try:
+        registry().uninstall(node_type)
+    except NodeError as exc:
+        return jsonify(error=str(exc)), 400
+    return jsonify(node_payload())
+
+
+def library():
+    return current_app.extensions["library"]
+
+
+def lib_error(exc):
+    return jsonify(error=str(exc)), (404 if isinstance(exc, NotFound) else 400)
+
+
+@bp.get("/api/library")
+def library_list():
+    return jsonify(library().listing())
+
+
+@bp.get("/api/library/<wid>")
+def library_get(wid):
+    try:
+        return jsonify(library().get(wid))
+    except LibraryError as exc:
+        return lib_error(exc)
+
+
+@bp.post("/api/library")
+def library_save():
+    body = request.get_json(silent=True) or {}
+    try:
+        return jsonify(item=library().save(body.get("name"), body.get("workflow"))), 201
+    except LibraryError as exc:
+        return lib_error(exc)
+
+
+@bp.put("/api/library/<wid>")
+def library_update(wid):
+    body = request.get_json(silent=True) or {}
+    try:
+        return jsonify(item=library().update(wid, body.get("name"), body.get("workflow")))
+    except LibraryError as exc:
+        return lib_error(exc)
+
+
+@bp.delete("/api/library/<wid>")
+def library_delete(wid):
+    try:
+        library().delete(wid)
+    except LibraryError as exc:
+        return lib_error(exc)
+    return jsonify(ok=True)
+
+
+@bp.post("/api/run")
+def run():
+    """Streams NDJSON events. With ?stream=0 returns one JSON object (for scripts)."""
+    try:
+        events = execute(request.get_json(), registry())
+    except WorkflowError as exc:
+        return jsonify(error=str(exc)), 400
+    if request.args.get("stream") == "0":
+        collected = list(events)
+        final = collected[-1]
+        errors = {e["id"]: e["error"] for e in collected if e.get("status") == "error"}
+        return jsonify(ok=final["ok"], outputs=final["outputs"], errors=errors)
+    lines = (json.dumps(event, ensure_ascii=False) + "\n" for event in events)
+    return Response(stream_with_context(lines), mimetype="application/x-ndjson",
+                    headers={"Cache-Control": "no-store"})

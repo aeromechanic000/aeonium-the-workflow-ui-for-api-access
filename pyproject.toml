@@ -1,0 +1,10 @@
+[project]
+name = "aeonium"
+version = "0.1.0"
+description = "Card-based API workflow builder"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["flask>=3.0", "requests>=2.31"]
+
+[tool.uv]
+package = false

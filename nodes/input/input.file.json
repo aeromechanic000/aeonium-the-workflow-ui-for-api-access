@@ -1,0 +1,27 @@
+{
+  "type": "input.file",
+  "title": "File",
+  "category": "Input",
+  "kind": "builtin",
+  "op": "file",
+  "description": "Upload any file (audio, PDF, ...).",
+  "fields": [
+    {
+      "name": "value",
+      "label": "Upload",
+      "widget": "file",
+      "default": ""
+    }
+  ],
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "file"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ]
+}

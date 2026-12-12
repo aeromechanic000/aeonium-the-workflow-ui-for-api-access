@@ -1,0 +1,37 @@
+{
+  "type": "convert.type",
+  "title": "Convert Type",
+  "category": "Convert",
+  "kind": "builtin",
+  "op": "convert",
+  "description": "Change a value's field type.",
+  "fields": [
+    {
+      "name": "to",
+      "label": "Convert to",
+      "widget": "select",
+      "default": "string",
+      "options": [
+        "string",
+        "number",
+        "integer",
+        "boolean",
+        "json",
+        "image",
+        "base64"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "any"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "@to"
+    }
+  ]
+}

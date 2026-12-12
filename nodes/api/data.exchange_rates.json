@@ -1,0 +1,44 @@
+{
+  "type": "data.exchange_rates",
+  "title": "Exchange Rates",
+  "category": "Data",
+  "kind": "api",
+  "description": "Currency rates (Frankfurter). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://api.frankfurter.dev/v1/latest",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "base",
+        "in": "query",
+        "type": "string",
+        "value": "USD"
+      },
+      {
+        "name": "symbols",
+        "in": "query",
+        "type": "string",
+        "value": "CNY,EUR"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "rates",
+      "type": "json",
+      "path": "rates"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

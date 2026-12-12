@@ -1,0 +1,23 @@
+{
+  "type": "output.result",
+  "title": "Output",
+  "category": "Output",
+  "kind": "builtin",
+  "op": "output",
+  "description": "A named workflow result, listed in the results panel and returned by /api/run.",
+  "fields": [
+    {
+      "name": "name",
+      "label": "Result name",
+      "widget": "text",
+      "default": "result"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "any"
+    }
+  ],
+  "outputs": []
+}

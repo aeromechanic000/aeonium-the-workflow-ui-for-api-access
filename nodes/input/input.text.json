@@ -1,0 +1,23 @@
+{
+  "type": "input.text",
+  "title": "Text",
+  "category": "Input",
+  "kind": "builtin",
+  "op": "text",
+  "description": "A block of text.",
+  "fields": [
+    {
+      "name": "value",
+      "label": "Value",
+      "widget": "textarea",
+      "default": ""
+    }
+  ],
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ]
+}

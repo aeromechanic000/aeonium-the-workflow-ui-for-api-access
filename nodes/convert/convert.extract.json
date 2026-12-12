@@ -1,0 +1,28 @@
+{
+  "type": "convert.extract",
+  "title": "JSON Extract",
+  "category": "Convert",
+  "kind": "builtin",
+  "op": "extract",
+  "description": "Pick part of a JSON value, e.g. results.0.name or items.*.id",
+  "fields": [
+    {
+      "name": "path",
+      "label": "Path",
+      "widget": "text",
+      "default": "results.0"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "any"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "any"
+    }
+  ]
+}

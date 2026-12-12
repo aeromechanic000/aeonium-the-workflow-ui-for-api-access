@@ -1,0 +1,53 @@
+{
+  "type": "image.openai_generate",
+  "title": "OpenAI Image",
+  "category": "Image",
+  "kind": "api",
+  "description": "Generate an image from a prompt.",
+  "docs": "",
+  "api": {
+    "method": "POST",
+    "url": "https://api.openai.com/v1/images/generations",
+    "auth": {
+      "type": "bearer"
+    },
+    "token": "{{env:OPENAI_API_KEY}}",
+    "body_type": "json",
+    "timeout": 300,
+    "params": [
+      {
+        "name": "model",
+        "in": "body",
+        "type": "string",
+        "value": "gpt-image-2.6-flare"
+      },
+      {
+        "name": "prompt",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "required": true,
+        "multiline": true
+      },
+      {
+        "name": "size",
+        "in": "body",
+        "type": "string",
+        "value": "1024x1024"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "image",
+      "type": "image",
+      "path": "data.0.b64_json",
+      "prefix": "data:image/png;base64,"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

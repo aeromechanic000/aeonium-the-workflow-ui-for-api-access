@@ -1,0 +1,67 @@
+{
+  "type": "llm.qwen_chat",
+  "title": "Qwen (DashScope)",
+  "category": "LLM",
+  "kind": "api",
+  "description": "Alibaba DashScope, OpenAI-compatible mode.",
+  "docs": "https://help.aliyun.com/zh/model-studio/",
+  "api": {
+    "method": "POST",
+    "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+    "auth": {
+      "type": "bearer"
+    },
+    "token": "{{env:DASHSCOPE_API_KEY}}",
+    "body_type": "json",
+    "timeout": 180,
+    "params": [
+      {
+        "name": "model",
+        "in": "body",
+        "type": "string",
+        "value": "qwen-plus",
+        "required": true
+      },
+      {
+        "name": "system",
+        "in": "body",
+        "type": "string",
+        "value": "You are a helpful assistant.",
+        "target": "messages.0.content",
+        "set": {
+          "messages.0.role": "system"
+        }
+      },
+      {
+        "name": "prompt",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "target": "messages.1.content",
+        "set": {
+          "messages.1.role": "user"
+        },
+        "required": true,
+        "multiline": true
+      },
+      {
+        "name": "temperature",
+        "in": "body",
+        "type": "number",
+        "value": ""
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "path": "choices.0.message.content"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

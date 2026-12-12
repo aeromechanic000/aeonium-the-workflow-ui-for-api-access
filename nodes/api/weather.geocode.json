@@ -1,0 +1,55 @@
+{
+  "type": "weather.geocode",
+  "title": "Geocode City",
+  "category": "Data",
+  "kind": "api",
+  "description": "City name to coordinates (Open-Meteo). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://geocoding-api.open-meteo.com/v1/search",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "name",
+        "in": "query",
+        "type": "string",
+        "value": "Shanghai",
+        "required": true
+      },
+      {
+        "name": "count",
+        "in": "query",
+        "type": "integer",
+        "value": "1"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "latitude",
+      "type": "number",
+      "path": "results.0.latitude"
+    },
+    {
+      "name": "longitude",
+      "type": "number",
+      "path": "results.0.longitude"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "path": "results.0.name"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

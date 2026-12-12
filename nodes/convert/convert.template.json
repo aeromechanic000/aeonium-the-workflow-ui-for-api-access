@@ -1,0 +1,40 @@
+{
+  "type": "convert.template",
+  "title": "Text Template",
+  "category": "Convert",
+  "kind": "builtin",
+  "op": "template",
+  "description": "Combine values into text with {{a}}, {{b}}, {{c}}, {{d}} (or {{a.path.to.field}}).",
+  "fields": [
+    {
+      "name": "template",
+      "label": "Template",
+      "widget": "textarea",
+      "default": "{{a}}"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "any"
+    },
+    {
+      "name": "b",
+      "type": "any"
+    },
+    {
+      "name": "c",
+      "type": "any"
+    },
+    {
+      "name": "d",
+      "type": "any"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string"
+    }
+  ]
+}

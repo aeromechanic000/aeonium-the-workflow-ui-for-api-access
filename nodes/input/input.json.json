@@ -1,0 +1,24 @@
+{
+  "type": "input.json",
+  "title": "JSON",
+  "category": "Input",
+  "kind": "builtin",
+  "op": "json",
+  "description": "A JSON object or array.",
+  "fields": [
+    {
+      "name": "value",
+      "label": "Value",
+      "widget": "textarea",
+      "default": "{\n  \n}",
+      "mono": true
+    }
+  ],
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "json"
+    }
+  ]
+}

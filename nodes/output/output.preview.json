@@ -1,0 +1,37 @@
+{
+  "type": "output.preview",
+  "title": "Preview",
+  "category": "Output",
+  "kind": "builtin",
+  "op": "preview",
+  "description": "Look at a result: text, Markdown, JSON, table, image or audio.",
+  "fields": [
+    {
+      "name": "view",
+      "label": "View as",
+      "widget": "select",
+      "default": "auto",
+      "options": [
+        "auto",
+        "text",
+        "markdown",
+        "json",
+        "table",
+        "image",
+        "audio"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "name": "value",
+      "type": "any"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "any"
+    }
+  ]
+}

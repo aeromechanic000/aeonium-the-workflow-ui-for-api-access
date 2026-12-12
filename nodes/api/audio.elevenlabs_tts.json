@@ -1,0 +1,48 @@
+{
+  "type": "audio.elevenlabs_tts",
+  "title": "ElevenLabs Speech",
+  "category": "Audio",
+  "kind": "api",
+  "description": "Text to speech. Enter a voice ID from your ElevenLabs account.",
+  "docs": "",
+  "api": {
+    "method": "POST",
+    "url": "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}",
+    "auth": {
+      "type": "header",
+      "name": "xi-api-key"
+    },
+    "token": "{{env:ELEVENLABS_API_KEY}}",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "voice_id",
+        "in": "path",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "model_id",
+        "in": "body",
+        "type": "string",
+        "value": "eleven_multilingual_v2"
+      },
+      {
+        "name": "text",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "required": true,
+        "multiline": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "audio",
+      "type": "audio",
+      "path": "$"
+    }
+  ]
+}

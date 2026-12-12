@@ -1,0 +1,185 @@
+{
+  "aeonium": "1.0",
+  "name": "GitHub repository stats",
+  "category": "Research & Data",
+  "description": "Read the star count and description of a public GitHub repository and write one summary line.",
+  "order": 2,
+  "note": "Works without a key, but GitHub limits anonymous requests.",
+  "nodes": [
+    {
+      "id": "owner",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Owner",
+      "pos": [
+        40,
+        40
+      ],
+      "values": {
+        "value": "pallets"
+      }
+    },
+    {
+      "id": "repo",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Repository",
+      "pos": [
+        40,
+        266
+      ],
+      "values": {
+        "value": "flask"
+      }
+    },
+    {
+      "id": "gh",
+      "type": "dev.github_repo",
+      "kind": "api",
+      "title": "GitHub Repo",
+      "pos": [
+        440,
+        71
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.github.com/repos/{owner}/{repo}",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "owner",
+            "in": "path",
+            "type": "string",
+            "value": "pallets"
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "type": "string",
+            "value": "flask"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "description",
+          "type": "string",
+          "path": "description"
+        },
+        {
+          "name": "stars",
+          "type": "integer",
+          "path": "stargazers_count"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Text Template",
+      "pos": [
+        880,
+        99
+      ],
+      "values": {
+        "template": "**{{a}}/{{b}}** has {{c}} stars.\n\n{{d}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1280,
+        130
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "owner",
+        "value"
+      ],
+      "to": [
+        "gh",
+        "owner"
+      ]
+    },
+    {
+      "from": [
+        "repo",
+        "value"
+      ],
+      "to": [
+        "gh",
+        "repo"
+      ]
+    },
+    {
+      "from": [
+        "owner",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "repo",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "gh",
+        "stars"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "gh",
+        "description"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "aeonium": "1.0",
+  "name": "Transcribe audio",
+  "category": "Images & Audio",
+  "description": "Upload an audio file and turn it into text with OpenAI. Click Choose file on the File card first.",
+  "order": 3,
+  "nodes": [
+    {
+      "id": "file",
+      "type": "input.file",
+      "kind": "builtin",
+      "title": "Audio file",
+      "pos": [
+        40,
+        158
+      ],
+      "values": {
+        "value": ""
+      }
+    },
+    {
+      "id": "stt",
+      "type": "audio.openai_transcribe",
+      "kind": "api",
+      "title": "OpenAI Transcribe",
+      "pos": [
+        440,
+        82
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/audio/transcriptions",
+        "auth": {
+          "type": "bearer"
+        },
+        "token": "{{env:OPENAI_API_KEY}}",
+        "body_type": "multipart",
+        "timeout": 300,
+        "params": [
+          {
+            "name": "model",
+            "in": "body",
+            "type": "string",
+            "value": "gpt-transcribe"
+          },
+          {
+            "name": "file",
+            "in": "body",
+            "type": "file",
+            "value": "",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "text",
+          "type": "string",
+          "path": "text"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Transcript",
+      "pos": [
+        880,
+        40
+      ],
+      "values": {
+        "view": "text"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        880,
+        313
+      ],
+      "values": {
+        "name": "transcript"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "file",
+        "value"
+      ],
+      "to": [
+        "stt",
+        "file"
+      ]
+    },
+    {
+      "from": [
+        "stt",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "stt",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

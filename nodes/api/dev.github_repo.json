@@ -1,0 +1,49 @@
+{
+  "type": "dev.github_repo",
+  "title": "GitHub Repo",
+  "category": "Developer",
+  "kind": "api",
+  "description": "Repository information (public repos, no key).",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://api.github.com/repos/{owner}/{repo}",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "owner",
+        "in": "path",
+        "type": "string",
+        "value": "pallets"
+      },
+      {
+        "name": "repo",
+        "in": "path",
+        "type": "string",
+        "value": "flask"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "description",
+      "type": "string",
+      "path": "description"
+    },
+    {
+      "name": "stars",
+      "type": "integer",
+      "path": "stargazers_count"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

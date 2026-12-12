@@ -1,0 +1,125 @@
+{
+  "aeonium": "1.0",
+  "name": "Wikipedia article summary",
+  "category": "Getting started",
+  "description": "Look up a Wikipedia article by title and show its summary and thumbnail. No account needed.",
+  "order": 3,
+  "nodes": [
+    {
+      "id": "topic",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Article title",
+      "pos": [
+        40,
+        200
+      ],
+      "values": {
+        "value": "Aeonium arboreum"
+      }
+    },
+    {
+      "id": "wiki",
+      "type": "search.wikipedia",
+      "kind": "api",
+      "title": "Wikipedia Summary",
+      "pos": [
+        440,
+        147
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://en.wikipedia.org/api/rest_v1/page/summary/{title}",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "title",
+            "in": "path",
+            "type": "string",
+            "value": "Aeonium arboreum"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "summary",
+          "type": "string",
+          "path": "extract"
+        },
+        {
+          "name": "thumbnail",
+          "type": "image",
+          "path": "thumbnail.source"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "text",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Summary",
+      "pos": [
+        880,
+        40
+      ],
+      "values": {
+        "view": "text"
+      }
+    },
+    {
+      "id": "pic",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Thumbnail",
+      "pos": [
+        880,
+        313
+      ],
+      "values": {
+        "view": "image"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "topic",
+        "value"
+      ],
+      "to": [
+        "wiki",
+        "title"
+      ]
+    },
+    {
+      "from": [
+        "wiki",
+        "summary"
+      ],
+      "to": [
+        "text",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "wiki",
+        "thumbnail"
+      ],
+      "to": [
+        "pic",
+        "value"
+      ]
+    }
+  ]
+}

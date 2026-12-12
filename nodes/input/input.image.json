@@ -1,0 +1,30 @@
+{
+  "type": "input.image",
+  "title": "Image",
+  "category": "Input",
+  "kind": "builtin",
+  "op": "image",
+  "description": "Upload an image or point to one by URL.",
+  "fields": [
+    {
+      "name": "value",
+      "label": "Upload",
+      "widget": "file",
+      "default": "",
+      "accept": "image/*"
+    },
+    {
+      "name": "url",
+      "label": "Or URL",
+      "widget": "text",
+      "default": ""
+    }
+  ],
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "image"
+    }
+  ]
+}

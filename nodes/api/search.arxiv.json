@@ -1,0 +1,39 @@
+{
+  "type": "search.arxiv",
+  "title": "arXiv Search",
+  "category": "Search",
+  "kind": "api",
+  "description": "Papers matching a query (Atom XML). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://export.arxiv.org/api/query",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "search_query",
+        "in": "query",
+        "type": "string",
+        "value": "all:agents"
+      },
+      {
+        "name": "max_results",
+        "in": "query",
+        "type": "integer",
+        "value": "5"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "xml",
+      "type": "string",
+      "path": "$"
+    }
+  ]
+}

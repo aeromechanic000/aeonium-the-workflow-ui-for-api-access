@@ -1,0 +1,67 @@
+{
+  "aeonium": "1.0",
+  "name": "Random picture",
+  "category": "Getting started",
+  "description": "Fetch a random dog photo and show it. The smallest possible workflow, and it needs no account.",
+  "order": 1,
+  "nodes": [
+    {
+      "id": "dog",
+      "type": "data.dog_image",
+      "kind": "api",
+      "title": "Random Dog",
+      "pos": [
+        40,
+        52
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://dog.ceo/api/breeds/image/random",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": []
+      },
+      "outputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "path": "message"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        480,
+        40
+      ],
+      "values": {
+        "view": "image"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "dog",
+        "image"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

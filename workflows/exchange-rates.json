@@ -1,0 +1,126 @@
+{
+  "aeonium": "1.0",
+  "name": "Exchange rates",
+  "category": "Research & Data",
+  "description": "Latest currency rates from the Frankfurter API. No account needed.",
+  "order": 1,
+  "nodes": [
+    {
+      "id": "base",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Base currency",
+      "pos": [
+        40,
+        40
+      ],
+      "values": {
+        "value": "USD"
+      }
+    },
+    {
+      "id": "sym",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Currencies",
+      "pos": [
+        40,
+        266
+      ],
+      "values": {
+        "value": "CNY,EUR,JPY"
+      }
+    },
+    {
+      "id": "fx",
+      "type": "data.exchange_rates",
+      "kind": "api",
+      "title": "Exchange Rates",
+      "pos": [
+        440,
+        84
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.frankfurter.dev/v1/latest",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "base",
+            "in": "query",
+            "type": "string",
+            "value": "USD"
+          },
+          {
+            "name": "symbols",
+            "in": "query",
+            "type": "string",
+            "value": "CNY,EUR"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "rates",
+          "type": "json",
+          "path": "rates"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Rates",
+      "pos": [
+        880,
+        130
+      ],
+      "values": {
+        "view": "json"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "base",
+        "value"
+      ],
+      "to": [
+        "fx",
+        "base"
+      ]
+    },
+    {
+      "from": [
+        "sym",
+        "value"
+      ],
+      "to": [
+        "fx",
+        "symbols"
+      ]
+    },
+    {
+      "from": [
+        "fx",
+        "rates"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

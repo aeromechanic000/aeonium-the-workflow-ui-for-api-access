@@ -1,0 +1,97 @@
+{
+  "aeonium": "1.0",
+  "name": "Inspect an API request",
+  "category": "Getting started",
+  "description": "HTTP Echo sends back the request it received, headers and body included, so you can see exactly what a card sends.",
+  "order": 4,
+  "nodes": [
+    {
+      "id": "msg",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Message",
+      "pos": [
+        40,
+        80
+      ],
+      "values": {
+        "value": "Hello from Aeonium"
+      }
+    },
+    {
+      "id": "echo",
+      "type": "dev.httpbin_post",
+      "kind": "api",
+      "title": "HTTP Echo",
+      "pos": [
+        440,
+        40
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "message",
+            "in": "body",
+            "type": "string",
+            "value": "hello"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "echo",
+          "type": "json",
+          "path": "json"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "What the server received",
+      "pos": [
+        880,
+        56
+      ],
+      "values": {
+        "view": "json"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "msg",
+        "value"
+      ],
+      "to": [
+        "echo",
+        "message"
+      ]
+    },
+    {
+      "from": [
+        "echo",
+        "raw"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

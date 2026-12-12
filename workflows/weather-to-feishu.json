@@ -1,0 +1,325 @@
+{
+  "aeonium": "1.0",
+  "name": "Weather to Feishu",
+  "category": "Notifications",
+  "description": "Post a weather report to a Feishu (Lark) group bot.",
+  "order": 1,
+  "note": "Paste the last part of your bot's webhook URL into the Webhook ID card. It is never exported.",
+  "nodes": [
+    {
+      "id": "city",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "City",
+      "pos": [
+        40,
+        73
+      ],
+      "values": {
+        "value": "Shanghai"
+      }
+    },
+    {
+      "id": "geo",
+      "type": "weather.geocode",
+      "kind": "api",
+      "title": "Geocode City",
+      "pos": [
+        440,
+        68
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://geocoding-api.open-meteo.com/v1/search",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "name",
+            "in": "query",
+            "type": "string",
+            "value": "Shanghai",
+            "required": true
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "type": "integer",
+            "value": "1"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "latitude",
+          "type": "number",
+          "path": "results.0.latitude"
+        },
+        {
+          "name": "longitude",
+          "type": "number",
+          "path": "results.0.longitude"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "path": "results.0.name"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "wx",
+      "type": "weather.open_meteo",
+      "kind": "api",
+      "title": "Weather Now",
+      "pos": [
+        880,
+        40
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "latitude",
+            "in": "query",
+            "type": "number",
+            "value": "31.23",
+            "required": true
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "type": "number",
+            "value": "121.47",
+            "required": true
+          },
+          {
+            "name": "current",
+            "in": "query",
+            "type": "string",
+            "value": "temperature_2m,relative_humidity_2m,wind_speed_10m"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "temperature",
+          "type": "number",
+          "path": "current.temperature_2m"
+        },
+        {
+          "name": "humidity",
+          "type": "number",
+          "path": "current.relative_humidity_2m"
+        },
+        {
+          "name": "current",
+          "type": "json",
+          "path": "current"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Message",
+      "pos": [
+        1320,
+        110
+      ],
+      "values": {
+        "template": "{{a}} now: {{b}} °C, humidity {{c}} %"
+      }
+    },
+    {
+      "id": "hook",
+      "type": "input.secret",
+      "kind": "builtin",
+      "title": "Webhook ID",
+      "pos": [
+        40,
+        299
+      ],
+      "values": {
+        "value": ""
+      }
+    },
+    {
+      "id": "feishu",
+      "type": "chat.feishu_webhook",
+      "kind": "api",
+      "title": "Feishu / Lark Bot",
+      "pos": [
+        1720,
+        58
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://open.feishu.cn/open-apis/bot/v2/hook/{hook_id}",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "hook_id",
+            "in": "path",
+            "type": "secret",
+            "value": ""
+          },
+          {
+            "name": "msg_type",
+            "in": "body",
+            "type": "string",
+            "value": "text"
+          },
+          {
+            "name": "text",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "target": "content.text",
+            "required": true,
+            "multiline": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "response",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Bot response",
+      "pos": [
+        2160,
+        140
+      ],
+      "values": {
+        "view": "json"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "city",
+        "value"
+      ],
+      "to": [
+        "geo",
+        "name"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "latitude"
+      ],
+      "to": [
+        "wx",
+        "latitude"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "longitude"
+      ],
+      "to": [
+        "wx",
+        "longitude"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "name"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "wx",
+        "temperature"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "wx",
+        "humidity"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "hook",
+        "value"
+      ],
+      "to": [
+        "feishu",
+        "hook_id"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "feishu",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "feishu",
+        "response"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

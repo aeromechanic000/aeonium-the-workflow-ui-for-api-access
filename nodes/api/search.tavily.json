@@ -1,0 +1,45 @@
+{
+  "type": "search.tavily",
+  "title": "Tavily Search",
+  "category": "Search",
+  "kind": "api",
+  "description": "Web search built for LLM apps.",
+  "docs": "",
+  "api": {
+    "method": "POST",
+    "url": "https://api.tavily.com/search",
+    "auth": {
+      "type": "bearer"
+    },
+    "token": "{{env:TAVILY_API_KEY}}",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "query",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "required": true
+      },
+      {
+        "name": "max_results",
+        "in": "body",
+        "type": "integer",
+        "value": "5"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "results",
+      "type": "json",
+      "path": "results"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

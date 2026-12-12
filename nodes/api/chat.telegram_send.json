@@ -1,0 +1,42 @@
+{
+  "type": "chat.telegram_send",
+  "title": "Telegram Send",
+  "category": "Messaging",
+  "kind": "api",
+  "description": "Send a message from your bot.",
+  "docs": "",
+  "api": {
+    "method": "POST",
+    "url": "https://api.telegram.org/bot{token}/sendMessage",
+    "auth": {
+      "type": "none"
+    },
+    "token": "{{env:TELEGRAM_BOT_TOKEN}}",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "chat_id",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "required": true
+      },
+      {
+        "name": "text",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "required": true,
+        "multiline": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "response",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

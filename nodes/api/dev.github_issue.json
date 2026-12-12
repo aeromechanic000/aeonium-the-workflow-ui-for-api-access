@@ -1,0 +1,58 @@
+{
+  "type": "dev.github_issue",
+  "title": "GitHub Create Issue",
+  "category": "Developer",
+  "kind": "api",
+  "description": "Open an issue.",
+  "docs": "",
+  "api": {
+    "method": "POST",
+    "url": "https://api.github.com/repos/{owner}/{repo}/issues",
+    "auth": {
+      "type": "bearer"
+    },
+    "token": "{{env:GITHUB_TOKEN}}",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "owner",
+        "in": "path",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "repo",
+        "in": "path",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "title",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "required": true
+      },
+      {
+        "name": "body",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "multiline": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "url",
+      "type": "string",
+      "path": "html_url"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

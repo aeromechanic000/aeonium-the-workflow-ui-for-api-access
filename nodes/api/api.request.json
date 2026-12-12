@@ -1,0 +1,31 @@
+{
+  "type": "api.request",
+  "title": "API Request",
+  "category": "API",
+  "kind": "api",
+  "description": "The blank primary node: call any HTTP API.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://httpbin.org/get",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": []
+  },
+  "outputs": [
+    {
+      "name": "response",
+      "type": "json",
+      "path": "$"
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "path": "$status"
+    }
+  ]
+}

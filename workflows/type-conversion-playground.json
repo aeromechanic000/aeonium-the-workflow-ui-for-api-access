@@ -1,0 +1,142 @@
+{
+  "aeonium": "1.0",
+  "name": "Type conversion playground",
+  "category": "Developer",
+  "description": "Convert text to a number and to a boolean, then combine them into a JSON object.",
+  "order": 2,
+  "nodes": [
+    {
+      "id": "n",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Number as text",
+      "pos": [
+        40,
+        45
+      ],
+      "values": {
+        "value": "1,234.5"
+      }
+    },
+    {
+      "id": "b",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Boolean as text",
+      "pos": [
+        40,
+        271
+      ],
+      "values": {
+        "value": "yes"
+      }
+    },
+    {
+      "id": "cn",
+      "type": "convert.type",
+      "kind": "builtin",
+      "title": "To number",
+      "pos": [
+        440,
+        62
+      ],
+      "values": {
+        "to": "number"
+      }
+    },
+    {
+      "id": "cb",
+      "type": "convert.type",
+      "kind": "builtin",
+      "title": "To boolean",
+      "pos": [
+        440,
+        271
+      ],
+      "values": {
+        "to": "boolean"
+      }
+    },
+    {
+      "id": "mk",
+      "type": "convert.make_json",
+      "kind": "builtin",
+      "title": "Build JSON",
+      "pos": [
+        840,
+        40
+      ],
+      "values": {
+        "key_a": "amount",
+        "key_b": "confirmed",
+        "key_c": "",
+        "key_d": ""
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1240,
+        134
+      ],
+      "values": {
+        "view": "json"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "n",
+        "value"
+      ],
+      "to": [
+        "cn",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "b",
+        "value"
+      ],
+      "to": [
+        "cb",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "cn",
+        "value"
+      ],
+      "to": [
+        "mk",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "cb",
+        "value"
+      ],
+      "to": [
+        "mk",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "mk",
+        "value"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "aeonium": "1.0",
+  "name": "Text to image",
+  "category": "Images & Audio",
+  "description": "Describe a picture and generate it with OpenAI's image model.",
+  "order": 1,
+  "nodes": [
+    {
+      "id": "p",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Prompt",
+      "pos": [
+        40,
+        159
+      ],
+      "values": {
+        "value": "A rosette of dark purple succulent leaves with a green heart, soft studio light"
+      }
+    },
+    {
+      "id": "img",
+      "type": "image.openai_generate",
+      "kind": "api",
+      "title": "OpenAI Image",
+      "pos": [
+        440,
+        40
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/generations",
+        "auth": {
+          "type": "bearer"
+        },
+        "token": "{{env:OPENAI_API_KEY}}",
+        "body_type": "json",
+        "timeout": 300,
+        "params": [
+          {
+            "name": "model",
+            "in": "body",
+            "type": "string",
+            "value": "gpt-image-2.6-flare"
+          },
+          {
+            "name": "prompt",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "required": true,
+            "multiline": true
+          },
+          {
+            "name": "size",
+            "in": "body",
+            "type": "string",
+            "value": "1024x1024"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "path": "data.0.b64_json",
+          "prefix": "data:image/png;base64,"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        880,
+        136
+      ],
+      "values": {
+        "view": "image"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "p",
+        "value"
+      ],
+      "to": [
+        "img",
+        "prompt"
+      ]
+    },
+    {
+      "from": [
+        "img",
+        "image"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

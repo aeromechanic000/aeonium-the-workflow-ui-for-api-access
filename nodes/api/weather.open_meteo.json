@@ -1,0 +1,62 @@
+{
+  "type": "weather.open_meteo",
+  "title": "Weather Now",
+  "category": "Data",
+  "kind": "api",
+  "description": "Current weather (Open-Meteo). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "latitude",
+        "in": "query",
+        "type": "number",
+        "value": "31.23",
+        "required": true
+      },
+      {
+        "name": "longitude",
+        "in": "query",
+        "type": "number",
+        "value": "121.47",
+        "required": true
+      },
+      {
+        "name": "current",
+        "in": "query",
+        "type": "string",
+        "value": "temperature_2m,relative_humidity_2m,wind_speed_10m"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "temperature",
+      "type": "number",
+      "path": "current.temperature_2m"
+    },
+    {
+      "name": "humidity",
+      "type": "number",
+      "path": "current.relative_humidity_2m"
+    },
+    {
+      "name": "current",
+      "type": "json",
+      "path": "current"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

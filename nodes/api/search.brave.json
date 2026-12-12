@@ -1,0 +1,46 @@
+{
+  "type": "search.brave",
+  "title": "Brave Search",
+  "category": "Search",
+  "kind": "api",
+  "description": "Brave web search.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://api.search.brave.com/res/v1/web/search",
+    "auth": {
+      "type": "header",
+      "name": "X-Subscription-Token"
+    },
+    "token": "{{env:BRAVE_API_KEY}}",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "q",
+        "in": "query",
+        "type": "string",
+        "value": "",
+        "required": true
+      },
+      {
+        "name": "count",
+        "in": "query",
+        "type": "integer",
+        "value": "5"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "results",
+      "type": "json",
+      "path": "web.results"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

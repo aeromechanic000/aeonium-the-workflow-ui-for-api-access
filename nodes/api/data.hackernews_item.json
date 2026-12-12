@@ -1,0 +1,43 @@
+{
+  "type": "data.hackernews_item",
+  "title": "Hacker News Item",
+  "category": "Data",
+  "kind": "api",
+  "description": "A story or comment by ID. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://hacker-news.firebaseio.com/v0/item/{id}.json",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "id",
+        "in": "path",
+        "type": "string",
+        "value": "8863"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "title",
+      "type": "string",
+      "path": "title"
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "path": "url"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

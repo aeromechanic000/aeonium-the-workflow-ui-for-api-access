@@ -1,0 +1,31 @@
+{
+  "type": "data.dog_image",
+  "title": "Random Dog",
+  "category": "Data",
+  "kind": "api",
+  "description": "A random dog photo, handy for testing image nodes. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://dog.ceo/api/breeds/image/random",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": []
+  },
+  "outputs": [
+    {
+      "name": "image",
+      "type": "image",
+      "path": "message"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

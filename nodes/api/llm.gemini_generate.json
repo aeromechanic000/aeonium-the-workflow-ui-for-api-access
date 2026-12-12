@@ -1,0 +1,58 @@
+{
+  "type": "llm.gemini_generate",
+  "title": "Gemini Generate",
+  "category": "LLM",
+  "kind": "api",
+  "description": "Google Gemini generateContent.",
+  "docs": "https://ai.google.dev/gemini-api/docs",
+  "api": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+    "auth": {
+      "type": "header",
+      "name": "x-goog-api-key"
+    },
+    "token": "{{env:GEMINI_API_KEY}}",
+    "body_type": "json",
+    "timeout": 180,
+    "params": [
+      {
+        "name": "model",
+        "in": "path",
+        "type": "string",
+        "value": "gemini-3.5-flash-lite"
+      },
+      {
+        "name": "system",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "target": "systemInstruction.parts.0.text"
+      },
+      {
+        "name": "prompt",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "target": "contents.0.parts.0.text",
+        "set": {
+          "contents.0.role": "user"
+        },
+        "required": true,
+        "multiline": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "path": "candidates.0.content.parts.*.text"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

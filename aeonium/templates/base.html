@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Aeonium{% endblock %}</title>
+  <meta name="description" content="Aeonium: build workflows by connecting API cards.">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/aeonium.svg') }}">
+  <link rel="icon" href="{{ url_for('aeonium.favicon') }}" sizes="48x48">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  <script src="{{ url_for('static', filename='js/theme-boot.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+{% block body %}{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "type": "llm.ollama_chat",
+  "title": "Ollama Chat",
+  "category": "LLM",
+  "kind": "api",
+  "description": "A model running locally in Ollama.",
+  "docs": "https://docs.ollama.com",
+  "api": {
+    "method": "POST",
+    "url": "http://localhost:11434/api/chat",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 300,
+    "params": [
+      {
+        "name": "model",
+        "in": "body",
+        "type": "string",
+        "value": "llama3.2",
+        "required": true
+      },
+      {
+        "name": "stream",
+        "in": "body",
+        "type": "boolean",
+        "value": "false"
+      },
+      {
+        "name": "prompt",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "target": "messages.0.content",
+        "set": {
+          "messages.0.role": "user"
+        },
+        "required": true,
+        "multiline": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "path": "message.content"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

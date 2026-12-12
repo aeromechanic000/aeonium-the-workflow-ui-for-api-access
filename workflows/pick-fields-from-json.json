@@ -1,0 +1,116 @@
+{
+  "aeonium": "1.0",
+  "name": "Pick fields from JSON",
+  "category": "Developer",
+  "description": "Use JSON Extract paths such as user.name or items.*.tag to pull values out of a JSON document.",
+  "order": 3,
+  "nodes": [
+    {
+      "id": "js",
+      "type": "input.json",
+      "kind": "builtin",
+      "title": "Sample JSON",
+      "pos": [
+        40,
+        203
+      ],
+      "values": {
+        "value": "{\n  \"user\": {\n    \"name\": \"Ada\",\n    \"langs\": [\n      \"en\",\n      \"zh\"\n    ]\n  },\n  \"items\": [\n    {\n      \"id\": 1,\n      \"tag\": \"a\"\n    },\n    {\n      \"id\": 2,\n      \"tag\": \"b\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "id": "e1",
+      "type": "convert.extract",
+      "kind": "builtin",
+      "title": "Name",
+      "pos": [
+        440,
+        104
+      ],
+      "values": {
+        "path": "user.name"
+      }
+    },
+    {
+      "id": "e2",
+      "type": "convert.extract",
+      "kind": "builtin",
+      "title": "All tags",
+      "pos": [
+        440,
+        313
+      ],
+      "values": {
+        "path": "items.*.tag"
+      }
+    },
+    {
+      "id": "p1",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Name",
+      "pos": [
+        840,
+        40
+      ],
+      "values": {
+        "view": "json"
+      }
+    },
+    {
+      "id": "p2",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Tags",
+      "pos": [
+        840,
+        313
+      ],
+      "values": {
+        "view": "json"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "js",
+        "value"
+      ],
+      "to": [
+        "e1",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "js",
+        "value"
+      ],
+      "to": [
+        "e2",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "e1",
+        "value"
+      ],
+      "to": [
+        "p1",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "e2",
+        "value"
+      ],
+      "to": [
+        "p2",
+        "value"
+      ]
+    }
+  ]
+}

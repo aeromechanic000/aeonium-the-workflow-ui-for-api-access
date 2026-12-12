@@ -1,0 +1,132 @@
+{
+  "aeonium": "1.0",
+  "name": "Translate with DeepL",
+  "category": "Text & LLM",
+  "description": "Translate text into another language with DeepL. Use a language code such as ZH, EN-US, DE or JA.",
+  "order": 3,
+  "note": "Free-plan DeepL keys use api-free.deepl.com. For a Pro key, edit the URL on the card.",
+  "nodes": [
+    {
+      "id": "text",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Text",
+      "pos": [
+        40,
+        40
+      ],
+      "values": {
+        "value": "Hello, how are you today?"
+      }
+    },
+    {
+      "id": "lang",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Target language",
+      "pos": [
+        40,
+        266
+      ],
+      "values": {
+        "value": "ZH"
+      }
+    },
+    {
+      "id": "tr",
+      "type": "translate.deepl",
+      "kind": "api",
+      "title": "DeepL Translate",
+      "pos": [
+        440,
+        63
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://api-free.deepl.com/v2/translate",
+        "auth": {
+          "type": "header",
+          "name": "Authorization",
+          "prefix": "DeepL-Auth-Key "
+        },
+        "token": "{{env:DEEPL_API_KEY}}",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "text",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "wrap": "list",
+            "required": true,
+            "multiline": true
+          },
+          {
+            "name": "target_lang",
+            "in": "body",
+            "type": "string",
+            "value": "ZH"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "text",
+          "type": "string",
+          "path": "translations.0.text"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Translation",
+      "pos": [
+        880,
+        130
+      ],
+      "values": {
+        "view": "text"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "text",
+        "value"
+      ],
+      "to": [
+        "tr",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "lang",
+        "value"
+      ],
+      "to": [
+        "tr",
+        "target_lang"
+      ]
+    },
+    {
+      "from": [
+        "tr",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

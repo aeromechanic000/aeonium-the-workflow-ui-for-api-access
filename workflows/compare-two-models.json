@@ -1,0 +1,238 @@
+{
+  "aeonium": "1.0",
+  "name": "Compare two models",
+  "category": "Text & LLM",
+  "description": "Send the same prompt to DeepSeek and Qwen and read the answers side by side.",
+  "order": 4,
+  "nodes": [
+    {
+      "id": "q",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Prompt",
+      "pos": [
+        40,
+        448
+      ],
+      "values": {
+        "value": "Explain in two sentences why succulents store water."
+      }
+    },
+    {
+      "id": "ds",
+      "type": "llm.deepseek_chat",
+      "kind": "api",
+      "title": "DeepSeek Chat",
+      "pos": [
+        440,
+        40
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "auth": {
+          "type": "bearer"
+        },
+        "token": "{{env:DEEPSEEK_API_KEY}}",
+        "body_type": "json",
+        "timeout": 180,
+        "params": [
+          {
+            "name": "model",
+            "in": "body",
+            "type": "string",
+            "value": "deepseek-flash",
+            "required": true
+          },
+          {
+            "name": "system",
+            "in": "body",
+            "type": "string",
+            "value": "You are a helpful assistant.",
+            "target": "messages.0.content",
+            "set": {
+              "messages.0.role": "system"
+            }
+          },
+          {
+            "name": "prompt",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "target": "messages.1.content",
+            "set": {
+              "messages.1.role": "user"
+            },
+            "required": true,
+            "multiline": true
+          },
+          {
+            "name": "temperature",
+            "in": "body",
+            "type": "number",
+            "value": ""
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "text",
+          "type": "string",
+          "path": "choices.0.message.content"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "qw",
+      "type": "llm.qwen_chat",
+      "kind": "api",
+      "title": "Qwen (DashScope)",
+      "pos": [
+        440,
+        561
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+        "auth": {
+          "type": "bearer"
+        },
+        "token": "{{env:DASHSCOPE_API_KEY}}",
+        "body_type": "json",
+        "timeout": 180,
+        "params": [
+          {
+            "name": "model",
+            "in": "body",
+            "type": "string",
+            "value": "qwen-plus",
+            "required": true
+          },
+          {
+            "name": "system",
+            "in": "body",
+            "type": "string",
+            "value": "You are a helpful assistant.",
+            "target": "messages.0.content",
+            "set": {
+              "messages.0.role": "system"
+            }
+          },
+          {
+            "name": "prompt",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "target": "messages.1.content",
+            "set": {
+              "messages.1.role": "user"
+            },
+            "required": true,
+            "multiline": true
+          },
+          {
+            "name": "temperature",
+            "in": "body",
+            "type": "number",
+            "value": ""
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "text",
+          "type": "string",
+          "path": "choices.0.message.content"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Text Template",
+      "pos": [
+        880,
+        394
+      ],
+      "values": {
+        "template": "### DeepSeek\n{{a}}\n\n### Qwen\n{{b}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1280,
+        424
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "q",
+        "value"
+      ],
+      "to": [
+        "ds",
+        "prompt"
+      ]
+    },
+    {
+      "from": [
+        "q",
+        "value"
+      ],
+      "to": [
+        "qw",
+        "prompt"
+      ]
+    },
+    {
+      "from": [
+        "ds",
+        "text"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "qw",
+        "text"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "type": "convert.make_json",
+  "title": "Build JSON",
+  "category": "Convert",
+  "kind": "builtin",
+  "op": "make_json",
+  "description": "Assemble connected values into a JSON object.",
+  "fields": [
+    {
+      "name": "key_a",
+      "label": "Key for a",
+      "widget": "text",
+      "default": ""
+    },
+    {
+      "name": "key_b",
+      "label": "Key for b",
+      "widget": "text",
+      "default": ""
+    },
+    {
+      "name": "key_c",
+      "label": "Key for c",
+      "widget": "text",
+      "default": ""
+    },
+    {
+      "name": "key_d",
+      "label": "Key for d",
+      "widget": "text",
+      "default": ""
+    }
+  ],
+  "inputs": [
+    {
+      "name": "a",
+      "type": "any"
+    },
+    {
+      "name": "b",
+      "type": "any"
+    },
+    {
+      "name": "c",
+      "type": "any"
+    },
+    {
+      "name": "d",
+      "type": "any"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "json"
+    }
+  ]
+}

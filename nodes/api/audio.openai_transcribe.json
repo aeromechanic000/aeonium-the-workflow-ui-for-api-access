@@ -1,0 +1,45 @@
+{
+  "type": "audio.openai_transcribe",
+  "title": "OpenAI Transcribe",
+  "category": "Audio",
+  "kind": "api",
+  "description": "Speech to text. Connect a File input.",
+  "docs": "",
+  "api": {
+    "method": "POST",
+    "url": "https://api.openai.com/v1/audio/transcriptions",
+    "auth": {
+      "type": "bearer"
+    },
+    "token": "{{env:OPENAI_API_KEY}}",
+    "body_type": "multipart",
+    "timeout": 300,
+    "params": [
+      {
+        "name": "model",
+        "in": "body",
+        "type": "string",
+        "value": "gpt-transcribe"
+      },
+      {
+        "name": "file",
+        "in": "body",
+        "type": "file",
+        "value": "",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "path": "text"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

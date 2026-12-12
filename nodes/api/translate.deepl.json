@@ -1,0 +1,49 @@
+{
+  "type": "translate.deepl",
+  "title": "DeepL Translate",
+  "category": "Translate",
+  "kind": "api",
+  "description": "DeepL (free-plan host; edit the URL for Pro).",
+  "docs": "",
+  "api": {
+    "method": "POST",
+    "url": "https://api-free.deepl.com/v2/translate",
+    "auth": {
+      "type": "header",
+      "name": "Authorization",
+      "prefix": "DeepL-Auth-Key "
+    },
+    "token": "{{env:DEEPL_API_KEY}}",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "text",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "wrap": "list",
+        "required": true,
+        "multiline": true
+      },
+      {
+        "name": "target_lang",
+        "in": "body",
+        "type": "string",
+        "value": "ZH"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "path": "translations.0.text"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

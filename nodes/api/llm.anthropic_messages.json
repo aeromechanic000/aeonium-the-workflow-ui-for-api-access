@@ -1,0 +1,71 @@
+{
+  "type": "llm.anthropic_messages",
+  "title": "Claude Messages",
+  "category": "LLM",
+  "kind": "api",
+  "description": "Anthropic Messages API.",
+  "docs": "https://docs.claude.com",
+  "api": {
+    "method": "POST",
+    "url": "https://api.anthropic.com/v1/messages",
+    "auth": {
+      "type": "header",
+      "name": "x-api-key"
+    },
+    "token": "{{env:ANTHROPIC_API_KEY}}",
+    "body_type": "json",
+    "timeout": 180,
+    "params": [
+      {
+        "name": "anthropic-version",
+        "in": "header",
+        "type": "string",
+        "value": "2023-06-01"
+      },
+      {
+        "name": "model",
+        "in": "body",
+        "type": "string",
+        "value": "claude-sonnet-5-5",
+        "required": true
+      },
+      {
+        "name": "max_tokens",
+        "in": "body",
+        "type": "integer",
+        "value": "4096",
+        "required": true
+      },
+      {
+        "name": "system",
+        "in": "body",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "prompt",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "target": "messages.0.content",
+        "set": {
+          "messages.0.role": "user"
+        },
+        "required": true,
+        "multiline": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "path": "content.*.text"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

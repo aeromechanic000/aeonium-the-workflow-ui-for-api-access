@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block body %}
+<header id="topbar">
+  <a class="brand" href="/" data-tip="Aeonium: card-based API workflows" aria-label="Aeonium home">
+    <img src="{{ url_for('static', filename='img/aeonium.svg') }}" alt="" width="34" height="34">
+    <span>Aeonium</span>
+  </a>
+  <label class="wf-wrap" data-tip="Click to rename this workflow">
+    <input id="wf-name" class="wf-name" type="text" value="Untitled workflow" maxlength="80" aria-label="Workflow name" spellcheck="false">
+  </label>
+  <span id="wf-chip" class="chip" hidden></span>
+  <div class="spacer"></div>
+  <button id="btn-library" class="btn" type="button" data-tip="Browse ready-made workflows and the ones you saved" aria-label="Workflow library">{{ icon('library') }}<span>Library</span></button>
+  <button id="btn-save" class="btn" type="button" data-tip="Save to your Customized library (Ctrl+S)" aria-label="Save workflow">{{ icon('save') }}<span>Save</span></button>
+  <button id="btn-new" class="btn" type="button" data-tip="Start an empty workflow" aria-label="New workflow">{{ icon('file') }}<span>New</span></button>
+  <button id="btn-import" class="btn" type="button" data-tip="Open a workflow from a .json file" aria-label="Import workflow">{{ icon('upload') }}<span>Import</span></button>
+  <button id="btn-export" class="btn" type="button" data-tip="Download as .json. Tokens and secrets are left out." aria-label="Export workflow">{{ icon('download') }}<span>Export</span></button>
+  <button id="btn-fit" class="btn icon-only" type="button" data-tip="Fit all nodes in view" aria-label="Fit to view">{{ icon('fit') }}</button>
+  <button id="btn-results" class="btn icon-only" type="button" data-tip="Show or hide the results panel" aria-label="Results panel">{{ icon('panel') }}</button>
+  <div class="menu">
+    <button id="btn-theme" class="btn icon-only" type="button" data-tip="Theme: daylight or night, and main color" data-tip-pos="end" aria-label="Theme" aria-haspopup="true" aria-expanded="false">{{ icon('drop') }}</button>
+    <div id="theme-panel" class="popover theme-panel" hidden>
+      <div class="pop-title">Mode</div>
+      <div class="seg" role="radiogroup" aria-label="Color mode">
+        <button type="button" data-mode="light" role="radio">{{ icon('sun') }} Daylight</button>
+        <button type="button" data-mode="dark" role="radio">{{ icon('moon') }} Night</button>
+        <button type="button" data-mode="system" role="radio">Auto</button>
+      </div>
+      <div class="pop-title">Main color</div>
+      <div class="swatches">
+        {% for name, hex in presets %}
+        <button type="button" class="swatch" data-color="{{ hex }}" title="{{ name }}" aria-label="{{ name }}"></button>
+        {% endfor %}
+        <label class="swatch custom" title="Pick any color">
+          <input id="accent-input" type="color" value="#8e4585" aria-label="Custom main color">
+        </label>
+      </div>
+      <button id="theme-reset" class="btn small" type="button">Reset theme</button>
+    </div>
+  </div>
+  <button id="btn-run" class="btn primary" type="button" data-tip="Run the workflow (Ctrl+Enter)" data-tip-pos="end" aria-label="Run workflow">{{ icon('play') }}<span>Run</span></button>
+  <input id="file-import" type="file" accept="application/json,.json" hidden>
+</header>
+
+<main id="stage">
+  <aside id="palette" aria-label="Node library">
+    <div class="search">{{ icon('search') }}<input id="palette-search" type="search" placeholder="Search nodes…" autocomplete="off" aria-label="Search nodes"></div>
+    <div id="palette-list"></div>
+    <div class="palette-foot">
+      <button id="btn-install" class="btn small" type="button">{{ icon('box') }}<span>Install node…</span></button>
+      <button id="btn-reload" class="btn small icon-only" type="button" title="Rescan the nodes folder" aria-label="Reload nodes">{{ icon('refresh') }}</button>
+    </div>
+    <div id="palette-errors" class="palette-errors" hidden></div>
+  </aside>
+
+  <section id="canvas" aria-label="Workflow canvas" tabindex="0">
+    <div id="world">
+      <svg id="links" aria-hidden="true"></svg>
+    </div>
+    <div id="hint" class="hint" hidden>Click a node in the library, or drag it here. Drag from a round port to another to connect.</div>
+  </section>
+
+  <section id="results" aria-label="Results" hidden>
+    <div class="results-head"><strong>Results</strong><span id="results-sub" class="muted"></span>
+      <button id="results-close" class="btn icon-only small" type="button" aria-label="Close results">{{ icon('x') }}</button></div>
+    <div id="results-body"></div>
+  </section>
+</main>
+
+<dialog id="library" class="wide" aria-labelledby="lib-title">
+  <div class="modal-head">
+    <strong id="lib-title">Workflow library</strong>
+    <div class="search lib-search">{{ icon('search') }}<input id="lib-search" type="search" placeholder="Search workflows…" autocomplete="off" aria-label="Search workflows"></div>
+    <button id="lib-close" class="btn icon-only small" type="button" aria-label="Close library">{{ icon('x') }}</button>
+  </div>
+  <div class="lib-body">
+    <nav id="lib-cats" aria-label="Categories"></nav>
+    <div id="lib-items"></div>
+  </div>
+</dialog>
+
+<dialog id="modal"><div class="modal-head"><strong id="modal-title"></strong>
+  <button id="modal-close" class="btn icon-only small" type="button" aria-label="Close">{{ icon('x') }}</button></div>
+  <div id="modal-body"></div></dialog>
+
+<div id="toasts" role="status" aria-live="polite"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+<script src="{{ url_for('static', filename='js/preview.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

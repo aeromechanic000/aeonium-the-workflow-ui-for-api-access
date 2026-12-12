@@ -1,0 +1,216 @@
+{
+  "aeonium": "1.0",
+  "name": "Search the web, then answer",
+  "category": "Text & LLM",
+  "description": "Search with Tavily, hand the results to an LLM, and get an answer based on them.",
+  "order": 5,
+  "nodes": [
+    {
+      "id": "q",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Question",
+      "pos": [
+        40,
+        188
+      ],
+      "values": {
+        "value": "What is the best way to propagate Aeonium cuttings?"
+      }
+    },
+    {
+      "id": "web",
+      "type": "search.tavily",
+      "kind": "api",
+      "title": "Tavily Search",
+      "pos": [
+        440,
+        119
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "auth": {
+          "type": "bearer"
+        },
+        "token": "{{env:TAVILY_API_KEY}}",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "query",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "required": true
+          },
+          {
+            "name": "max_results",
+            "in": "body",
+            "type": "integer",
+            "value": "5"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "results",
+          "type": "json",
+          "path": "results"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Text Template",
+      "pos": [
+        880,
+        134
+      ],
+      "values": {
+        "template": "Answer the question using only these search results. Mention the page titles you used.\n\nQuestion: {{a}}\n\nResults:\n{{b}}"
+      }
+    },
+    {
+      "id": "llm",
+      "type": "llm.deepseek_chat",
+      "kind": "api",
+      "title": "DeepSeek Chat",
+      "pos": [
+        1280,
+        40
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "auth": {
+          "type": "bearer"
+        },
+        "token": "{{env:DEEPSEEK_API_KEY}}",
+        "body_type": "json",
+        "timeout": 180,
+        "params": [
+          {
+            "name": "model",
+            "in": "body",
+            "type": "string",
+            "value": "deepseek-flash",
+            "required": true
+          },
+          {
+            "name": "system",
+            "in": "body",
+            "type": "string",
+            "value": "You are a helpful assistant.",
+            "target": "messages.0.content",
+            "set": {
+              "messages.0.role": "system"
+            }
+          },
+          {
+            "name": "prompt",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "target": "messages.1.content",
+            "set": {
+              "messages.1.role": "user"
+            },
+            "required": true,
+            "multiline": true
+          },
+          {
+            "name": "temperature",
+            "in": "body",
+            "type": "number",
+            "value": ""
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "text",
+          "type": "string",
+          "path": "choices.0.message.content"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Answer",
+      "pos": [
+        1720,
+        164
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "q",
+        "value"
+      ],
+      "to": [
+        "web",
+        "query"
+      ]
+    },
+    {
+      "from": [
+        "q",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "web",
+        "results"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "llm",
+        "prompt"
+      ]
+    },
+    {
+      "from": [
+        "llm",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

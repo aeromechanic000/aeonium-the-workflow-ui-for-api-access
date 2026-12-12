@@ -1,0 +1,23 @@
+{
+  "type": "input.boolean",
+  "title": "Toggle",
+  "category": "Input",
+  "kind": "builtin",
+  "op": "boolean",
+  "description": "True or false.",
+  "fields": [
+    {
+      "name": "value",
+      "label": "Value",
+      "widget": "checkbox",
+      "default": false
+    }
+  ],
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "value",
+      "type": "boolean"
+    }
+  ]
+}

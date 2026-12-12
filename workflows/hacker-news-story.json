@@ -1,0 +1,125 @@
+{
+  "aeonium": "1.0",
+  "name": "Hacker News story",
+  "category": "Research & Data",
+  "description": "Look up a Hacker News story by its ID. No account needed.",
+  "order": 3,
+  "nodes": [
+    {
+      "id": "id",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Item ID",
+      "pos": [
+        40,
+        200
+      ],
+      "values": {
+        "value": "8863"
+      }
+    },
+    {
+      "id": "hn",
+      "type": "data.hackernews_item",
+      "kind": "api",
+      "title": "Hacker News Item",
+      "pos": [
+        440,
+        147
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://hacker-news.firebaseio.com/v0/item/{id}.json",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "string",
+            "value": "8863"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "title",
+          "type": "string",
+          "path": "title"
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "path": "url"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Title",
+      "pos": [
+        880,
+        40
+      ],
+      "values": {
+        "view": "text"
+      }
+    },
+    {
+      "id": "url",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Link",
+      "pos": [
+        880,
+        313
+      ],
+      "values": {
+        "view": "text"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "id",
+        "value"
+      ],
+      "to": [
+        "hn",
+        "id"
+      ]
+    },
+    {
+      "from": [
+        "hn",
+        "title"
+      ],
+      "to": [
+        "title",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "hn",
+        "url"
+      ],
+      "to": [
+        "url",
+        "value"
+      ]
+    }
+  ]
+}
