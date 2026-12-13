@@ -5,7 +5,7 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const uid = () => 'n' + Math.random().toString(36).slice(2, 8);
 
-  const S = { specs: {}, order: [], nodes: [], links: [], view: { x: 40, y: 40, k: 1 }, sel: null, name: 'Untitled workflow', results: {}, savedId: null, savedName: '', dirty: false };
+  const S = { specs: {}, order: [], nodes: [], links: [], view: { x: 40, y: 40, k: 1 }, sel: null, name: 'Untitled workflow', description: '', results: {}, savedId: null, savedName: '', dirty: false };
   const rt = {};          // per-node run state: {status, error, outputs, ms, warning}
   const doms = {};        // node id -> element
   const editing = new Set();
@@ -583,7 +583,7 @@
 
   // mode: 'run' keeps everything; 'export' drops secrets; 'save' also drops uploaded files
   function serialize(mode) {
-    return {
+    const out = {
       aeonium: '1.0', name: S.name,
       nodes: S.nodes.map(n => {
         const o = { id: n.id, type: n.type, kind: isApi(n) ? 'api' : 'builtin', title: n.title, pos: [Math.round(n.pos[0]), Math.round(n.pos[1])] };
@@ -598,6 +598,8 @@
       }),
       links: S.links.map(l => ({ from: [...l.from], to: [...l.to] }))
     };
+    if (S.description) out.description = S.description;
+    return out;
   }
 
   const str = (v, max, dflt = '') => (typeof v === 'string' ? v.slice(0, max) : dflt);
@@ -632,7 +634,7 @@
         if (ids.has(a) && ids.has(b) && typeof ao === 'string' && typeof bo === 'string') links.push({ from: [ids.get(a), ao], to: [ids.get(b), bo] });
       } catch (e) { /* skip bad link */ }
     }
-    return { name: str(raw.name, 80, 'Imported workflow'), nodes, links };
+    return { name: str(raw.name, 80, 'Imported workflow'), description: str(raw.description, 300).trim(), nodes, links };
   }
 
   function load(raw, opts = {}) {
@@ -641,13 +643,69 @@
     for (const k of Object.keys(doms)) delete doms[k];
     for (const k of Object.keys(rt)) delete rt[k];
     editing.clear(); S.sel = null; S.results = {};
-    S.name = wf.name; S.nodes = wf.nodes; S.links = wf.links;
+    S.name = wf.name; S.description = wf.description; S.nodes = wf.nodes; S.links = wf.links;
     S.savedId = opts.libraryId || null; S.savedName = S.savedId ? wf.name : '';
     $('#wf-name').value = S.name;
     S.nodes.forEach(renderNode);
     refreshLinked(); drawLinks(); fit(); renderResults(); changed();
     S.dirty = false; paintChip();
     $('#hint').hidden = S.nodes.length > 0;
+  }
+
+  /* ------------------------------------------------------------------ layout */
+  // Left-to-right columns by depth. keep: {id: [x, y]} leaves those nodes where they are.
+  function arrange(keep) {
+    if (!S.nodes.length) return;
+    const GX = 90, GY = 36;
+    const src = {}; S.nodes.forEach(n => { src[n.id] = []; });
+    S.links.forEach(l => { if (src[l.to[0]]) src[l.to[0]].push(l.from[0]); });
+    const depth = {};
+    const calc = (id, seen) => {
+      if (id in depth) return depth[id];
+      if (seen.has(id)) return 0;
+      seen.add(id);
+      return (depth[id] = src[id].length ? 1 + Math.max(...src[id].map(i => calc(i, seen))) : 0);
+    };
+    S.nodes.forEach(n => calc(n.id, new Set()));
+    const cols = [];
+    S.nodes.forEach(n => { (cols[depth[n.id]] = cols[depth[n.id]] || []).push(n); });
+    const dim = (n) => { const d = doms[n.id]; return [d ? d.offsetWidth : 290, d ? d.offsetHeight : 160]; };
+    const pos = {}, heights = [];
+    let x = 0;
+    cols.forEach((col) => {
+      const key = (n, i) => { const ys = src[n.id].map(id => pos[id] && pos[id][1]).filter(v => v != null); return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : i * 200; };
+      const ordered = col.map((n, i) => [key(n, i), n]).sort((a, b) => a[0] - b[0]).map(e => e[1]);
+      let y = 0, w = 0;
+      ordered.forEach(n => { const [nw, nh] = dim(n); pos[n.id] = [x, y]; y += nh + GY; w = Math.max(w, nw); });
+      heights.push(y - GY); x += w + GX;
+    });
+    const tallest = Math.max(...heights);
+    cols.forEach((col, i) => { const off = (tallest - heights[i]) / 2; col.forEach(n => { pos[n.id][1] += off; }); });
+    const kept = keep ? S.nodes.filter(n => keep[n.id]) : [];
+    if (!kept.length) { S.nodes.forEach(n => { n.pos = [pos[n.id][0] + 40, pos[n.id][1] + 40]; }); }
+    else {
+      const a = kept[0], dx = keep[a.id][0] - pos[a.id][0], dy = keep[a.id][1] - pos[a.id][1];
+      const placed = kept.map(n => { n.pos = [keep[n.id][0], keep[n.id][1]]; return n; });
+      S.nodes.filter(n => !keep[n.id]).forEach(n => {
+        n.pos = [pos[n.id][0] + dx, pos[n.id][1] + dy];
+        const [w, h] = dim(n);
+        for (let guard = 0; guard < 80; guard++) {
+          const hit = placed.find(o => { const [ow, oh] = dim(o); return n.pos[0] < o.pos[0] + ow + 20 && o.pos[0] < n.pos[0] + w + 20 && n.pos[1] < o.pos[1] + oh + GY && o.pos[1] < n.pos[1] + h + GY; });
+          if (!hit) break;
+          n.pos[1] = hit.pos[1] + dim(hit)[1] + GY;
+        }
+        placed.push(n);
+      });
+    }
+    S.nodes.forEach(n => { const d = doms[n.id]; if (d) { d.style.left = n.pos[0] + 'px'; d.style.top = n.pos[1] + 'px'; } });
+    drawLinks();
+  }
+
+  // Show a workflow produced by the AI. opts.keep keeps retained nodes where they were.
+  function loadGenerated(wf, opts = {}) {
+    load(wf, { libraryId: opts.libraryId || null });
+    const keep = opts.keep && S.nodes.some(n => opts.keep[n.id]) ? opts.keep : null;
+    arrange(keep); fit(); changed();
   }
 
   let saveTimer = null;
@@ -756,12 +814,18 @@
     if (!confirmDiscard()) return;
     try { load(JSON.parse(await f.text())); toast('Imported ' + S.name); } catch (err) { toast(err.message, true); }
   });
-  $('#btn-export').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(serialize('export'), null, 2) + '\n'], { type: 'application/json' });
-    const a = el('a', { href: URL.createObjectURL(blob) }); a.download = slug(S.name) + '.aeonium.json';
+  function download(text, filename, type) {
+    const blob = new Blob([text], { type });
+    const a = el('a', { href: URL.createObjectURL(blob) }); a.download = filename;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  popover($('#btn-export'), $('#export-panel'));
+  $('#export-json').addEventListener('click', () => {
+    closePopovers();
+    download(JSON.stringify(serialize('export'), null, 2) + '\n', slug(S.name) + '.aeonium.json', 'application/json');
     toast('Exported. Tokens and secrets were left out.');
   });
+  $('#btn-arrange').addEventListener('click', () => { if (!S.nodes.length) return; arrange(null); fit(); changed(); });
 
   /* ------------------------------------------------------------------ workflow library */
   const libDlg = $('#library');
@@ -917,6 +981,9 @@
     input.focus(); input.select();
   }
   $('#btn-save').addEventListener('click', openSave);
+
+  // Shared with describe.js and ai.js
+  A.app = { S, http, toast, load, serialize, confirmDiscard, paintChip, saveDraft, openModal, closePopovers, arrange, fit, loadGenerated, slug, download, changed };
 
   /* ------------------------------------------------------------------ start */
   (async function init() {

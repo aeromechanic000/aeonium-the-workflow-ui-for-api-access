@@ -1,43 +1,95 @@
-# Aeonium
+<p align="center">
+  <img src="aeonium/static/img/aeonium.svg" alt="Aeonium logo: a rosette of Aeonium arboreum 'Atropurpureum'" width="150">
+</p>
 
-Build workflows by connecting cards, like ComfyUI, but every card is an API call.
+<h1 align="center">Aeonium</h1>
 
-![logo](aeonium/static/img/aeonium.svg)
+<p align="center">
+  Build workflows by connecting cards, like ComfyUI, but every card is an API call.
+</p>
 
-## Run
+<p align="center">
+  <a href="https://docs.astral.sh/uv/"><img src="https://img.shields.io/badge/uv-run%20main.py-DE5FE9?logo=uv&logoColor=white" alt="uv"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10 or newer"></a>
+  <a href="https://discord.gg/t2NXtx8SVP"><img src="https://img.shields.io/badge/Discord-join%20the%20chat-5865F2?logo=discord&logoColor=white" alt="Join the Discord server"></a>
+</p>
+
+---
+
+## Highlights
+
+- **Cards are API calls.** One blank *API Request* card plus ready-made ones, 41 nodes in total (OpenAI, Claude, Gemini, DeepSeek, Qwen, search, translation, weather, GitHub, chat bots and more).
+- **Nodes are JSON files.** Drop a file in `nodes/` to install a new card.
+- **Workflows are JSON files.** Export, import, or run them from a script with one `curl`.
+- **23 ready-made workflows** in a library, plus your own in a *Customized* category.
+- **AI assistant.** Describe a workflow (or a change) and any OpenAI- or Ollama-compatible model builds it. You review it before it is saved.
+- **Markdown description.** One click explains how a workflow works. No AI involved, and it is exportable next to the JSON.
+- **Safe by default.** Keys stay in environment variables, never in workflow files. Daylight and night themes with a color of your choice.
+
+## Quick start
 
 ```bash
 uv run main.py                         # http://127.0.0.1:10987
 uv run main.py --host 0.0.0.0 --port 8080
 ```
 
-`--host` sets the bind address, `--port` the port (default **10987**). The first run creates a virtual
-environment and installs Flask and requests by itself.
+`--host` sets the bind address and `--port` the port (default **10987**). The first run creates a virtual
+environment and installs Flask and requests by itself. Python 3.10 or newer is required.
 
-Aeonium has no login. The default `127.0.0.1` only accepts connections from your own machine. If you bind
-to another address, anyone who can reach the port can run workflows, including ones that use the API keys
-in your environment, so put it behind a VPN or reverse proxy with authentication.
+> **No login.** The default `127.0.0.1` only accepts connections from your own machine. If you bind to
+> another address, anyone who can reach the port can run workflows, including ones that use the API keys in
+> your environment. Put it behind a VPN or a reverse proxy with authentication.
 
-## Using it
+Try it: open **Library**, choose *City weather report*, and press **Run** (no account needed).
 
-* **Add nodes** from the library on the left (click, or drag onto the canvas). Search by name or category.
-* **Connect** by dragging from a round port on the right of one card to a port on the left of another.
-  Double-click a line to remove it. Drag from a connected input to move or drop a line.
-* **Run** with the button or `Ctrl+Enter`. Cards show running, done or error. Press the same button
-  (now "Stop") to cancel. If one node fails, its downstream nodes are skipped; other branches still run.
-* **Library** opens 23 ready-made workflows in categories (Getting started, Text & LLM, Images & Audio,
-  Research & Data, Notifications, Developer). Each card shows which environment variables it needs, or
-  "No account needed". Search by name, description or key name. Opening one replaces the canvas; you are
-  asked first if the current one has changes that are not saved.
-* **Save** (`Ctrl+S`) stores the canvas in the **Customized** category, so it appears in the Library next
-  time, in any browser that talks to this server. Saving again offers *Update saved workflow* or *Save as new
-  copy*. In the Library, hover a saved workflow to **rename** (pencil; Enter saves, Esc cancels) or **delete** it.
-  The name box in the top bar and the small chip beside it show whether the canvas is a saved workflow and
-  whether it has unsaved changes. Saved files live in `workflows/customized/` and never contain tokens or
-  secrets (use `{{env:NAME}}`); uploaded files over 2 KB are left out.
-* **Tooltips**: hover or keyboard-focus any top bar button to see what it does.
-* **Theme** (drop icon): Daylight, Night or Auto, and a main color (presets or any color). Saved in your browser.
-* **Export / Import** a workflow as one `.json` file. Your current canvas is also kept as a draft in the browser.
+## Using the editor
+
+| Action | How |
+| --- | --- |
+| Add a node | Click it in the left panel, or drag it onto the canvas. Search by name or category. |
+| Connect | Drag from a round port on the right of a card to a port on the left of another. Double-click a line to remove it. |
+| Run | **Run** or `Ctrl+Enter`. Press again (now *Stop*) to cancel. A failed node makes its dependents *skipped*; other branches still run. |
+| Library | 23 workflows in 6 categories, each showing the environment variables it needs. Opening one asks first if the canvas has unsaved changes. |
+| Save | `Ctrl+S` stores the canvas in **Customized** (files in `workflows/customized/`, without tokens). In the Library you can rename or delete saved workflows. |
+| Describe | A Markdown explanation of the workflow (see below). |
+| AI | Create or edit a workflow from plain language (see below). |
+| Arrange | Tidies the layout into left-to-right columns. |
+| Export | A menu: *Workflow (.json)* or *Description (.md)*. **Import** opens a `.json` file. |
+| Theme | Daylight, Night or Auto, plus a main color. Saved in your browser. |
+
+Hover any top bar button for a tooltip. The canvas is also kept as a draft in your browser, and a chip next to
+the name shows whether it is saved and whether it has unsaved changes.
+
+### AI assistant
+
+Open **AI**, expand **Connection** once, and pick a provider: OpenAI, DeepSeek, Qwen (DashScope), OpenRouter,
+Ollama, or any other OpenAI-compatible server. *OpenAI compatible* posts to `<base>/chat/completions`,
+*Ollama* to `<base>/api/chat`. Enter the model name and either the name of an environment variable that holds
+the key (same rules as [tokens](#keys-and-security)) or paste a key (kept in this browser tab only, never
+written to disk). **Test connection** checks the setup. Other settings are remembered in the browser.
+
+- **Create a new workflow:** describe it, review the result (summary, cards, warnings and a "How this
+  workflow works" section), then **Save as new workflow and open**. It goes to *Customized*.
+- **Edit the current workflow:** describe the change. Cards are tagged added (+), changed (~) or removed (−).
+  **Overwrite current workflow…** asks you to confirm first and says whether the saved copy is replaced too.
+  **Save as new copy** keeps the original. **Refine result** adds another instruction before you apply it.
+
+What the model receives: your request, the installed nodes (type, fields, parameters, outputs, which key they
+need), the rules of the workflow format, and, when editing, the current workflow in compact form. It never
+receives tokens, secrets or uploaded files. An invalid answer (unknown node, bad connection, loop, ...) is sent
+back with the problems and retried up to twice. Keys the model writes are discarded, and it can only refer to
+`{{env:NAME}}` keys that are allowed for that host. When an edited workflow keeps a card, its typed token or
+uploaded file is put back only if the card still talks to the same host.
+
+### Workflow description
+
+**Describe** shows a Markdown document written straight from the workflow definition, so it needs no AI and
+works offline: what you provide and get, which services are called, what to set up first, the order of the
+steps, what each step reads and sends on, every connection, and a `curl` command to run it. Switch between
+*Read* and *Markdown*, then **Copy** or **Download .md**. **Export → Description (.md)** saves the same text
+without opening the panel. Tokens are never printed.
+
+## Nodes
 
 ### Node kinds
 
@@ -59,7 +111,7 @@ The URL, token and every field also have an input port, so values can arrive fro
 Binary responses (images, audio) become data URLs that Preview shows directly.
 **Save as installable node…** turns the configured card into a reusable library node.
 
-### Tokens
+## Keys and security
 
 Never type a key into a workflow you plan to share. Put it in an environment variable and write
 `{{env:OPENAI_API_KEY}}` in the Token box:
@@ -123,6 +175,7 @@ when a provider retires one.
 {
   "aeonium": "1.0",
   "name": "My workflow",
+  "description": "Optional, up to 300 characters",
   "nodes": [
     { "id": "a1", "type": "input.text", "kind": "builtin", "title": "Text", "pos": [40, 80], "values": { "value": "hi" } },
     { "id": "b2", "type": "api.request", "kind": "api", "title": "API Request", "pos": [360, 60],
@@ -149,17 +202,29 @@ and optionally `description`, `note` (shown in amber) and `order`. Restart Aeoni
 The library API: `GET /api/library`, `GET /api/library/<id>`, and for saved workflows `POST /api/library`
 (`{name, workflow}`), `PUT /api/library/<id>` (`{name?, workflow?}`), `DELETE /api/library/<id>`.
 
+Other endpoints: `POST /api/describe` (`{workflow}` -> `{markdown}`), `POST /api/ai/generate`
+(`{settings, mode: "create"|"edit", request, workflow?}` -> `{workflow, summary, warnings, attempts, markdown}`)
+and `POST /api/ai/test`.
+
 ## Project layout
 
 ```
-main.py              launcher (--host, --port)
-aeonium/             Flask app: registry, engine, api_call, convert, routes
-aeonium/templates/   Jinja2 pages        aeonium/static/   css, js, logo and favicon
-nodes/               node definitions (input/ convert/ output/ api/ user/)
-workflows/           bundled library workflows (one .json each, with a "category")
-workflows/customized/ workflows you saved from the UI
-tests/               uv run python -m unittest discover -s tests
+main.py                launcher (--host, --port)
+aeonium/               Flask app: registry, engine, api_call, convert, routes
+aeonium/recipe.py      compact workflow format the AI reads and writes
+aeonium/ai.py          OpenAI/Ollama client, prompts, validate-and-retry loop
+aeonium/describe.py    Markdown description of a workflow (no AI)
+aeonium/templates/     Jinja2 pages
+aeonium/static/        css, js, logo and favicon
+nodes/                 node definitions (input/ convert/ output/ api/ user/)
+workflows/             bundled library workflows (one .json each, with a "category")
+workflows/customized/  workflows you saved from the UI
+tests/                 uv run --with pytest pytest
 ```
 
 The logo is a drawing of the rosette of *Aeonium arboreum* 'Atropurpureum': dark plum leaves with a
 green-bronze heart.
+
+## Community
+
+Questions, ideas and shared nodes or workflows are welcome on [Discord](https://discord.gg/t2NXtx8SVP).

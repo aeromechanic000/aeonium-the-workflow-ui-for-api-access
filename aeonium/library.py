@@ -47,6 +47,8 @@ def sanitize(workflow) -> dict:
         raise LibraryError("This workflow has too many nodes.")
     wf = {"aeonium": "1.0", "name": workflow.get("name", ""), "nodes": copy.deepcopy(workflow["nodes"]),
           "links": copy.deepcopy(workflow.get("links") or [])}
+    if isinstance(workflow.get("description"), str) and workflow["description"].strip():
+        wf["description"] = " ".join(workflow["description"].split())[:300]
     for node in wf["nodes"]:
         if not isinstance(node, dict) or not isinstance(node.get("id"), str) or not isinstance(node.get("type"), str):
             raise LibraryError("Every node needs a text id and type.")
@@ -168,7 +170,7 @@ class Library:
         wf = sanitize(workflow) if workflow is not None else current
         wf["name"] = clean_name(name) if name is not None else current.get("name", "Untitled workflow")
         wf.update(category=CUSTOM, saved=_now() if workflow is not None else current.get("saved", _now()))
-        if "description" in current:
+        if "description" not in wf and "description" in current:
             wf["description"] = current["description"]
         self._write(path, wf)
         return self._summary(wid, wf, True)

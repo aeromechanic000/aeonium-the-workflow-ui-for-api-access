@@ -298,3 +298,49 @@ dialog.wide[open] { display: flex; flex-direction: column; }
 
 .save-form { display: flex; flex-direction: column; gap: 10px; }
 .save-form label { font-size: 13px; color: var(--muted); }
+
+/* ---------- AI assistant, description, export menu ---------- */
+.export-panel { min-width: 270px; padding: 6px; }
+.seg.two { grid-template-columns: 1fr 1fr; }
+.modal-head .seg.two { min-width: 190px; }
+.modal-head .spacer { flex: 1; }
+.desc-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 20px; }
+.desc-md { max-width: 80ch; margin: 0 auto; line-height: 1.55; }
+.desc-md h2 { font-size: 22px; margin: 4px 0 8px; } .desc-md h3 { font-size: 17px; margin-top: 24px; padding-bottom: 4px; border-bottom: 1px solid var(--border); } .desc-md h4 { font-size: 15px; margin: 18px 0 6px; }
+.desc-src { white-space: pre-wrap; font-size: 12.5px; }
+.err-text { color: var(--err); overflow-wrap: anywhere; } .ok-text { color: var(--ok, #4c9a52); }
+dialog.ai-dlg[open] { display: flex; flex-direction: column; }
+.ai-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+.ai-body textarea, .ai-body input[type=text], .ai-body input[type=password], .ai-body input[type=number], .ai-body select, .ai-apply input.name-input {
+  width: 100%; background: var(--input); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font: inherit; }
+.ai-body textarea { resize: vertical; min-height: 84px; }
+.ai-settings { border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; background: var(--panel-2); }
+.ai-settings summary { cursor: pointer; display: flex; align-items: center; gap: 6px; }
+.ai-settings[open] summary .ico { transform: rotate(180deg); }
+.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 10px 0; }
+.ai-grid label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+.ai-grid .full { grid-column: 1 / -1; }
+.ai-test { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ai-note { font-size: 12px; margin: 8px 0 0; }
+.ai-label { font-size: 13px; color: var(--muted); }
+.ai-examples { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
+.chipbtn { background: var(--accent-soft); color: var(--accent-text); border: 0; border-radius: 99px; padding: 3px 10px; cursor: pointer; font-size: 12px; text-align: left; }
+.chipbtn:hover { filter: brightness(1.1); }
+.ai-actions { display: flex; align-items: center; gap: 12px; }
+.ai-result { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; background: var(--panel-2); display: flex; flex-direction: column; gap: 8px; }
+.ai-result h3 { margin: 0; font-size: 16px; }
+.ai-summary { margin: 0; }
+.ai-warn { margin: 0; padding-left: 18px; color: var(--warn); font-size: 13px; }
+.node-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.nchip { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--border); background: var(--node); border-radius: 8px; padding: 2px 8px; font-size: 12px; }
+.nchip b { font-weight: 700; }
+.nchip.added { border-color: var(--ok, #4c9a52); } .nchip.added b { color: var(--ok, #4c9a52); }
+.nchip.changed { border-color: var(--warn); } .nchip.changed b { color: var(--warn); }
+.nchip.removed { border-color: var(--err); text-decoration: line-through; opacity: .8; } .nchip.removed b { color: var(--err); }
+.ai-how { border-top: 1px solid var(--border); padding-top: 8px; }
+.ai-how summary { cursor: pointer; }
+.ai-how .desc-md { max-height: 260px; overflow: auto; padding: 8px 4px; }
+.ai-apply { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ai-apply input.name-input { flex: 1; min-width: 160px; width: auto; }
+@media (max-width: 1560px) { #topbar .btn:not(.primary) span { display: none; } }
+@media (max-width: 760px) { .ai-grid { grid-template-columns: 1fr; } .modal-head .seg.two { min-width: 0; } #desc-copy span, #desc-download span { display: none; } }

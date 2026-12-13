@@ -15,7 +15,16 @@
   <button id="btn-save" class="btn" type="button" data-tip="Save to your Customized library (Ctrl+S)" aria-label="Save workflow">{{ icon('save') }}<span>Save</span></button>
   <button id="btn-new" class="btn" type="button" data-tip="Start an empty workflow" aria-label="New workflow">{{ icon('file') }}<span>New</span></button>
   <button id="btn-import" class="btn" type="button" data-tip="Open a workflow from a .json file" aria-label="Import workflow">{{ icon('upload') }}<span>Import</span></button>
-  <button id="btn-export" class="btn" type="button" data-tip="Download as .json. Tokens and secrets are left out." aria-label="Export workflow">{{ icon('download') }}<span>Export</span></button>
+  <div class="menu">
+    <button id="btn-export" class="btn" type="button" data-tip="Download this workflow as a file" aria-label="Export workflow" aria-haspopup="true" aria-expanded="false">{{ icon('download') }}<span>Export</span></button>
+    <div id="export-panel" class="popover export-panel" hidden>
+      <button id="export-json" class="item" type="button">Workflow (.json)<small>Re-importable. Tokens and secrets are left out.</small></button>
+      <button id="export-md" class="item" type="button">Description (.md)<small>How it works, step by step, in Markdown.</small></button>
+    </div>
+  </div>
+  <button id="btn-describe" class="btn" type="button" data-tip="Explain how this workflow works, as Markdown (no AI needed)" aria-label="Workflow description">{{ icon('doc') }}<span>Describe</span></button>
+  <button id="btn-ai" class="btn" type="button" data-tip="Create or edit the workflow by describing it to an AI" aria-label="AI assistant">{{ icon('sparkle') }}<span>AI</span></button>
+  <button id="btn-arrange" class="btn icon-only" type="button" data-tip="Tidy the layout: arrange nodes left to right" aria-label="Arrange nodes">{{ icon('arrange') }}</button>
   <button id="btn-fit" class="btn icon-only" type="button" data-tip="Fit all nodes in view" aria-label="Fit to view">{{ icon('fit') }}</button>
   <button id="btn-results" class="btn icon-only" type="button" data-tip="Show or hide the results panel" aria-label="Results panel">{{ icon('panel') }}</button>
   <div class="menu">
@@ -80,6 +89,57 @@
   </div>
 </dialog>
 
+<dialog id="describe" class="wide" aria-labelledby="desc-title">
+  <div class="modal-head">
+    <strong id="desc-title">Workflow description</strong>
+    <div class="seg two" role="radiogroup" aria-label="View">
+      <button type="button" id="desc-view-r" role="radio" aria-checked="true">Read</button>
+      <button type="button" id="desc-view-s" role="radio" aria-checked="false">Markdown</button>
+    </div>
+    <span class="spacer"></span>
+    <button id="desc-copy" class="btn small" type="button">{{ icon('copy') }}<span>Copy</span></button>
+    <button id="desc-download" class="btn small" type="button">{{ icon('download') }}<span>Download .md</span></button>
+    <button id="desc-close" class="btn icon-only small" type="button" aria-label="Close description">{{ icon('x') }}</button>
+  </div>
+  <div id="desc-body" class="desc-body"></div>
+</dialog>
+
+<dialog id="ai" class="wide ai-dlg" aria-labelledby="ai-title">
+  <div class="modal-head">
+    <strong id="ai-title">AI workflow assistant</strong>
+    <span class="spacer"></span>
+    <button id="ai-close" class="btn icon-only small" type="button" aria-label="Close AI assistant">{{ icon('x') }}</button>
+  </div>
+  <div class="ai-body">
+    <div class="ai-tabs seg two" role="radiogroup" aria-label="What to do">
+      <button type="button" id="ai-mode-create" role="radio" aria-checked="true">Create a new workflow</button>
+      <button type="button" id="ai-mode-edit" role="radio" aria-checked="false">Edit the current workflow</button>
+    </div>
+    <details id="ai-settings" class="ai-settings">
+      <summary>{{ icon('chevron') }}<span>Connection</span><em id="ai-conn-sum" class="muted"></em></summary>
+      <div class="ai-grid">
+        <label>Provider<select id="ai-preset" aria-label="Provider preset"></select></label>
+        <label>API style<select id="ai-style" aria-label="API style"><option value="openai">OpenAI compatible</option><option value="ollama">Ollama</option></select></label>
+        <label class="full">Base URL<input id="ai-base" type="text" spellcheck="false" autocomplete="off" placeholder="https://api.openai.com/v1"></label>
+        <label>Model<input id="ai-model" type="text" spellcheck="false" autocomplete="off" placeholder="model name"></label>
+        <label>Temperature (optional)<input id="ai-temp" type="number" min="0" max="2" step="0.1" placeholder="provider default"></label>
+        <label>Key from environment variable<input id="ai-keyenv" type="text" spellcheck="false" autocomplete="off" placeholder="e.g. OPENAI_API_KEY"></label>
+        <label>…or paste a key (this tab only)<input id="ai-key" type="password" spellcheck="false" autocomplete="new-password" placeholder="not saved to disk"></label>
+      </div>
+      <div class="ai-test"><button id="ai-test" class="btn small" type="button">Test connection</button><span id="ai-test-out" class="muted" role="status"></span></div>
+      <p class="muted ai-note">The model receives your request, the list of installed nodes, and, in edit mode, the current workflow without keys or secrets. Keys are only sent to the AI service, over https (or to this computer).</p>
+    </details>
+    <label class="ai-label" for="ai-prompt" id="ai-prompt-label">What should the workflow do?</label>
+    <textarea id="ai-prompt" rows="4" maxlength="4000" placeholder="e.g. Take a city name, look up its weather, and write a friendly two-line forecast."></textarea>
+    <div id="ai-examples" class="ai-examples" aria-label="Examples"></div>
+    <div class="ai-actions">
+      <button id="ai-go" class="btn primary" type="button">{{ icon('sparkle') }}<span>Generate</span></button>
+      <span id="ai-status" class="muted" role="status"></span>
+    </div>
+    <div id="ai-result" class="ai-result" hidden></div>
+  </div>
+</dialog>
+
 <dialog id="modal"><div class="modal-head"><strong id="modal-title"></strong>
   <button id="modal-close" class="btn icon-only small" type="button" aria-label="Close">{{ icon('x') }}</button></div>
   <div id="modal-body"></div></dialog>
@@ -91,4 +151,6 @@
 <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 <script src="{{ url_for('static', filename='js/preview.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/describe.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ai.js') }}"></script>
 {% endblock %}

@@ -4,8 +4,10 @@ from urllib.parse import urlsplit
 from flask import (Blueprint, Response, abort, current_app, jsonify, render_template, request,
                    send_from_directory, stream_with_context)
 
+from . import ai
+from .describe import describe
 from .engine import WorkflowError, execute
-from .library import LibraryError, NotFound
+from .library import LibraryError, NotFound, sanitize
 from .registry import NodeError
 
 bp = Blueprint("aeonium", __name__)
@@ -149,3 +151,49 @@ def run():
     lines = (json.dumps(event, ensure_ascii=False) + "\n" for event in events)
     return Response(stream_with_context(lines), mimetype="application/x-ndjson",
                     headers={"Cache-Control": "no-store"})
+
+
+# ----------------------------------------------------------------------------- AI + description
+def _clean_base(raw):
+    """A workflow sent for context or description: validated and stripped of secrets."""
+    if raw is None:
+        return None
+    try:
+        return sanitize(raw)
+    except LibraryError as exc:
+        raise ai.BadRequest(str(exc))
+
+
+@bp.errorhandler(ai.AIError)
+def ai_error(exc):
+    return jsonify(error=str(exc)), exc.status
+
+
+@bp.post("/api/ai/generate")
+def ai_generate():
+    body = request.get_json(silent=True) or {}
+    settings = ai.clean_settings(body.get("settings"))
+    mode = body.get("mode", "create")
+    base = _clean_base(body.get("workflow")) if mode == "edit" or body.get("workflow") else None
+    result = ai.generate(settings, registry(), body.get("request"), mode, base)
+    result["markdown"] = describe(result["workflow"], registry(), request.host_url)
+    return jsonify(result)
+
+
+@bp.post("/api/ai/test")
+def ai_test():
+    body = request.get_json(silent=True) or {}
+    settings = ai.clean_settings(body.get("settings"))
+    return jsonify(ok=True, reply=ai.test(settings, registry().env_hosts))
+
+
+@bp.post("/api/describe")
+def describe_route():
+    body = request.get_json(silent=True) or {}
+    wf = _clean_base(body.get("workflow"))
+    if not wf or not wf.get("nodes"):
+        return jsonify(error="The workflow is empty."), 400
+    try:
+        return jsonify(markdown=describe(wf, registry(), request.host_url))
+    except WorkflowError as exc:
+        return jsonify(error=str(exc)), 400
