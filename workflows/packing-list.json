@@ -1,0 +1,358 @@
+{
+  "aeonium": "1.0",
+  "name": "Weather-aware packing list",
+  "category": "Text & LLM",
+  "description": "Weather-aware packing list: the live weather is written into the prompt automatically. No key needed for the weather part; the chat card needs a DeepSeek key.",
+  "order": 13,
+  "nodes": [
+    {
+      "id": "city",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "City",
+      "pos": [
+        40,
+        200
+      ],
+      "values": {
+        "value": "Shanghai"
+      }
+    },
+    {
+      "id": "geo",
+      "type": "weather.geocode",
+      "kind": "api",
+      "title": "Geocode City",
+      "pos": [
+        400,
+        200
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://geocoding-api.open-meteo.com/v1/search",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "name",
+            "in": "query",
+            "type": "string",
+            "value": "Shanghai",
+            "required": true
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "type": "integer",
+            "value": "1"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "latitude",
+          "type": "number",
+          "path": "results.0.latitude"
+        },
+        {
+          "name": "longitude",
+          "type": "number",
+          "path": "results.0.longitude"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "path": "results.0.name"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "wx",
+      "type": "weather.open_meteo",
+      "kind": "api",
+      "title": "Weather Now",
+      "pos": [
+        760,
+        200
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "latitude",
+            "in": "query",
+            "type": "number",
+            "value": "31.23",
+            "required": true
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "type": "number",
+            "value": "121.47",
+            "required": true
+          },
+          {
+            "name": "current",
+            "in": "query",
+            "type": "string",
+            "value": "temperature_2m,relative_humidity_2m,wind_speed_10m"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "temperature",
+          "type": "number",
+          "path": "current.temperature_2m"
+        },
+        {
+          "name": "humidity",
+          "type": "number",
+          "path": "current.relative_humidity_2m"
+        },
+        {
+          "name": "wind",
+          "type": "number",
+          "path": "current.wind_speed_10m"
+        },
+        {
+          "name": "current",
+          "type": "json",
+          "path": "current"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "pt",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Prompt",
+      "pos": [
+        1120,
+        200
+      ],
+      "values": {
+        "template": "I am travelling to {{d}}. The weather right now: {{a}} °C, humidity {{b}} %, wind {{c}} km/h. Suggest what to pack."
+      }
+    },
+    {
+      "id": "llm",
+      "type": "llm.deepseek_chat",
+      "kind": "api",
+      "title": "DeepSeek Chat",
+      "pos": [
+        1480,
+        200
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "auth": {
+          "type": "bearer"
+        },
+        "token": "{{env:DEEPSEEK_API_KEY}}",
+        "body_type": "json",
+        "timeout": 180,
+        "params": [
+          {
+            "name": "model",
+            "in": "body",
+            "type": "string",
+            "value": "deepseek-flash",
+            "required": true
+          },
+          {
+            "name": "system",
+            "in": "body",
+            "type": "string",
+            "value": "You are a packing assistant. Given a destination and its current weather, reply with a concise Markdown packing checklist grouped by category (Clothes, Toiletries, Other).",
+            "target": "messages.0.content",
+            "set": {
+              "messages.0.role": "system"
+            }
+          },
+          {
+            "name": "prompt",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "target": "messages.1.content",
+            "set": {
+              "messages.1.role": "user"
+            },
+            "required": true,
+            "multiline": true
+          },
+          {
+            "name": "temperature",
+            "in": "body",
+            "type": "number",
+            "value": ""
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "text",
+          "type": "string",
+          "path": "choices.0.message.content"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1840,
+        120
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1840,
+        420
+      ],
+      "values": {
+        "name": "packing_list"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "city",
+        "value"
+      ],
+      "to": [
+        "geo",
+        "name"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "latitude"
+      ],
+      "to": [
+        "wx",
+        "latitude"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "longitude"
+      ],
+      "to": [
+        "wx",
+        "longitude"
+      ]
+    },
+    {
+      "from": [
+        "wx",
+        "temperature"
+      ],
+      "to": [
+        "pt",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "wx",
+        "humidity"
+      ],
+      "to": [
+        "pt",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "wx",
+        "wind"
+      ],
+      "to": [
+        "pt",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "name"
+      ],
+      "to": [
+        "pt",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "pt",
+        "text"
+      ],
+      "to": [
+        "llm",
+        "prompt"
+      ]
+    },
+    {
+      "from": [
+        "llm",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "llm",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

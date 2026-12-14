@@ -1,0 +1,627 @@
+{
+  "aeonium": "1.0",
+  "name": "Morning dashboard",
+  "category": "Getting started",
+  "description": "One glance at the morning: local weather, air quality, the Bitcoin price, a random fact and a joke. No keys needed.",
+  "order": 5,
+  "nodes": [
+    {
+      "id": "city",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "City",
+      "pos": [
+        40,
+        520
+      ],
+      "values": {
+        "value": "Shanghai"
+      }
+    },
+    {
+      "id": "geo",
+      "type": "weather.geocode",
+      "kind": "api",
+      "title": "Geocode City",
+      "pos": [
+        400,
+        520
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://geocoding-api.open-meteo.com/v1/search",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "name",
+            "in": "query",
+            "type": "string",
+            "value": "Shanghai",
+            "required": true
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "type": "integer",
+            "value": "1"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "latitude",
+          "type": "number",
+          "path": "results.0.latitude"
+        },
+        {
+          "name": "longitude",
+          "type": "number",
+          "path": "results.0.longitude"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "path": "results.0.name"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "wx",
+      "type": "weather.open_meteo",
+      "kind": "api",
+      "title": "Weather Now",
+      "pos": [
+        760,
+        200
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "latitude",
+            "in": "query",
+            "type": "number",
+            "value": "31.23",
+            "required": true
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "type": "number",
+            "value": "121.47",
+            "required": true
+          },
+          {
+            "name": "current",
+            "in": "query",
+            "type": "string",
+            "value": "temperature_2m,relative_humidity_2m,wind_speed_10m"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "temperature",
+          "type": "number",
+          "path": "current.temperature_2m"
+        },
+        {
+          "name": "humidity",
+          "type": "number",
+          "path": "current.relative_humidity_2m"
+        },
+        {
+          "name": "current",
+          "type": "json",
+          "path": "current"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "aqi",
+      "type": "weather.air_quality",
+      "kind": "api",
+      "title": "Air Quality",
+      "pos": [
+        760,
+        840
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://air-quality-api.open-meteo.com/v1/air-quality",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "latitude",
+            "in": "query",
+            "type": "number",
+            "value": "31.23",
+            "required": true
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "type": "number",
+            "value": "121.47",
+            "required": true
+          },
+          {
+            "name": "current",
+            "in": "query",
+            "type": "string",
+            "value": "european_aqi,pm10,pm2_5"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "aqi",
+          "type": "number",
+          "path": "current.european_aqi"
+        },
+        {
+          "name": "pm10",
+          "type": "number",
+          "path": "current.pm10"
+        },
+        {
+          "name": "pm25",
+          "type": "number",
+          "path": "current.pm2_5"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "crypto",
+      "type": "data.crypto_price",
+      "kind": "api",
+      "title": "Bitcoin Price",
+      "pos": [
+        400,
+        860
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.gateio.ws/api/v4/spot/tickers",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "currency_pair",
+            "in": "query",
+            "type": "string",
+            "value": "BTC_USDT",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "last",
+          "type": "string",
+          "path": "0.last"
+        },
+        {
+          "name": "change",
+          "type": "string",
+          "path": "0.change_percentage"
+        },
+        {
+          "name": "high",
+          "type": "string",
+          "path": "0.high_24h"
+        },
+        {
+          "name": "low",
+          "type": "string",
+          "path": "0.low_24h"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "fact",
+      "type": "data.random_fact",
+      "kind": "api",
+      "title": "Random Fact",
+      "pos": [
+        400,
+        1080
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://uselessfacts.jsph.pl/api/v2/facts/random",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "language",
+            "in": "query",
+            "type": "string",
+            "value": "en"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "text",
+          "type": "string",
+          "path": "text"
+        }
+      ]
+    },
+    {
+      "id": "joke",
+      "type": "data.dad_joke",
+      "kind": "api",
+      "title": "Dad Joke",
+      "pos": [
+        400,
+        1280
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://icanhazdadjoke.com",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "accept",
+            "in": "header",
+            "type": "string",
+            "value": "application/json",
+            "target": "Accept"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "joke",
+          "type": "string",
+          "path": "joke"
+        }
+      ]
+    },
+    {
+      "id": "tpl_wx",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Weather Text",
+      "pos": [
+        1120,
+        200
+      ],
+      "values": {
+        "template": "## Weather in {{a}}\n- {{b}} °C, humidity {{c}} %"
+      }
+    },
+    {
+      "id": "tpl_aqi",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Air Text",
+      "pos": [
+        1120,
+        840
+      ],
+      "values": {
+        "template": "- Air quality index {{a}}, PM2.5 {{b}} μg/m³"
+      }
+    },
+    {
+      "id": "tpl_crypto",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Bitcoin Text",
+      "pos": [
+        760,
+        860
+      ],
+      "values": {
+        "template": "- Bitcoin ${{a}} ({{b}} % in 24 h)"
+      }
+    },
+    {
+      "id": "tpl_fun",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Fun Text",
+      "pos": [
+        760,
+        1180
+      ],
+      "values": {
+        "template": "- Fact: {{a}}\n- Joke: {{b}}"
+      }
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Dashboard",
+      "pos": [
+        1480,
+        520
+      ],
+      "values": {
+        "template": "{{a}}\n{{b}}\n{{c}}\n{{d}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1840,
+        420
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1840,
+        720
+      ],
+      "values": {
+        "name": "dashboard"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "city",
+        "value"
+      ],
+      "to": [
+        "geo",
+        "name"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "latitude"
+      ],
+      "to": [
+        "wx",
+        "latitude"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "longitude"
+      ],
+      "to": [
+        "wx",
+        "longitude"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "name"
+      ],
+      "to": [
+        "tpl_wx",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "wx",
+        "temperature"
+      ],
+      "to": [
+        "tpl_wx",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "wx",
+        "humidity"
+      ],
+      "to": [
+        "tpl_wx",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "latitude"
+      ],
+      "to": [
+        "aqi",
+        "latitude"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "longitude"
+      ],
+      "to": [
+        "aqi",
+        "longitude"
+      ]
+    },
+    {
+      "from": [
+        "aqi",
+        "aqi"
+      ],
+      "to": [
+        "tpl_aqi",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "aqi",
+        "pm25"
+      ],
+      "to": [
+        "tpl_aqi",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "crypto",
+        "last"
+      ],
+      "to": [
+        "tpl_crypto",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "crypto",
+        "change"
+      ],
+      "to": [
+        "tpl_crypto",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "fact",
+        "text"
+      ],
+      "to": [
+        "tpl_fun",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "joke",
+        "joke"
+      ],
+      "to": [
+        "tpl_fun",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "tpl_wx",
+        "text"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "tpl_aqi",
+        "text"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "tpl_crypto",
+        "text"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "tpl_fun",
+        "text"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

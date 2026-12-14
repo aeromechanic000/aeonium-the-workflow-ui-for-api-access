@@ -1,0 +1,41 @@
+{
+  "type": "util.qr_code",
+  "title": "QR Code",
+  "category": "Utility",
+  "kind": "api",
+  "description": "Turn text or a URL into a QR code picture. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://api.qrserver.com/v1/create-qr-code/",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "data",
+        "in": "query",
+        "type": "string",
+        "value": "Hello",
+        "required": true,
+        "multiline": true
+      },
+      {
+        "name": "size",
+        "in": "query",
+        "type": "string",
+        "value": "300x300"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "image",
+      "type": "image",
+      "path": "$"
+    }
+  ]
+}

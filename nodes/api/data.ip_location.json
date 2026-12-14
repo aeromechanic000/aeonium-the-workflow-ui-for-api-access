@@ -1,0 +1,64 @@
+{
+  "type": "data.ip_location",
+  "title": "IP Location",
+  "category": "Data",
+  "kind": "api",
+  "description": "Where an IP address is: country, city, ISP (ipwho.is). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://ipwho.is/{ip}",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "ip",
+        "in": "path",
+        "type": "string",
+        "value": "8.8.8.8",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "ip",
+      "type": "string",
+      "path": "ip"
+    },
+    {
+      "name": "city",
+      "type": "string",
+      "path": "city"
+    },
+    {
+      "name": "region",
+      "type": "string",
+      "path": "region"
+    },
+    {
+      "name": "country",
+      "type": "string",
+      "path": "country"
+    },
+    {
+      "name": "flag",
+      "type": "string",
+      "path": "flag.emoji"
+    },
+    {
+      "name": "isp",
+      "type": "string",
+      "path": "connection.isp"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

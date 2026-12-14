@@ -1,0 +1,209 @@
+{
+  "aeonium": "1.0",
+  "name": "Find a book",
+  "category": "Daily life",
+  "description": "Search the Apple book catalog by title or author. No key needed.",
+  "order": 12,
+  "nodes": [
+    {
+      "id": "q",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Title or author",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": "succulents"
+      }
+    },
+    {
+      "id": "bk",
+      "type": "media.itunes_search",
+      "kind": "api",
+      "title": "iTunes Search",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://itunes.apple.com/search",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "term",
+            "in": "query",
+            "type": "string",
+            "value": "",
+            "required": true
+          },
+          {
+            "name": "media",
+            "in": "query",
+            "type": "string",
+            "value": "ebook"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "value": "3"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "type": "string",
+            "value": "US"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "count",
+          "type": "integer",
+          "path": "resultCount"
+        },
+        {
+          "name": "title0",
+          "type": "string",
+          "path": "results.0.trackName"
+        },
+        {
+          "name": "artist0",
+          "type": "string",
+          "path": "results.0.artistName"
+        },
+        {
+          "name": "url0",
+          "type": "string",
+          "path": "results.0.trackViewUrl"
+        },
+        {
+          "name": "preview0",
+          "type": "string",
+          "path": "results.0.previewUrl"
+        },
+        {
+          "name": "art0",
+          "type": "string",
+          "path": "results.0.artworkUrl100"
+        },
+        {
+          "name": "title1",
+          "type": "string",
+          "path": "results.1.trackName"
+        },
+        {
+          "name": "artist1",
+          "type": "string",
+          "path": "results.1.artistName"
+        },
+        {
+          "name": "url1",
+          "type": "string",
+          "path": "results.1.trackViewUrl"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "List",
+      "pos": [
+        760,
+        140
+      ],
+      "values": {
+        "template": "- {{a}} — {{b}}\n- {{c}} — {{d}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1120,
+        140
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "q",
+        "value"
+      ],
+      "to": [
+        "bk",
+        "term"
+      ]
+    },
+    {
+      "from": [
+        "bk",
+        "title0"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "bk",
+        "artist0"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "bk",
+        "title1"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "bk",
+        "artist1"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

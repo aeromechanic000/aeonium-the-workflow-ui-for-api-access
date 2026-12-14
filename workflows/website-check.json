@@ -1,0 +1,154 @@
+{
+  "aeonium": "1.0",
+  "name": "Website check",
+  "category": "Developer",
+  "description": "Open a website and report its HTTP status, with the response headers alongside.",
+  "order": 6,
+  "nodes": [
+    {
+      "id": "d",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Domain",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": "example.com"
+      }
+    },
+    {
+      "id": "s",
+      "type": "dev.site_status",
+      "kind": "api",
+      "title": "Site Status",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://{domain}",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "domain",
+            "in": "path",
+            "type": "string",
+            "value": "github.com",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "status",
+          "type": "integer",
+          "path": "$status"
+        },
+        {
+          "name": "headers",
+          "type": "json",
+          "path": "$headers"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Report",
+      "pos": [
+        760,
+        140
+      ],
+      "values": {
+        "template": "## {{a}}\nHTTP status {{b}}"
+      }
+    },
+    {
+      "id": "hdr",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Headers",
+      "pos": [
+        1120,
+        60
+      ],
+      "values": {
+        "view": "json"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1120,
+        280
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "d",
+        "value"
+      ],
+      "to": [
+        "s",
+        "domain"
+      ]
+    },
+    {
+      "from": [
+        "d",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "status"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "headers"
+      ],
+      "to": [
+        "hdr",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "aeonium": "1.0",
+  "name": "Send a message to Slack",
+  "category": "Notifications",
+  "description": "Post a message to a Slack channel through an incoming webhook. Type the webhook path (everything after hooks.slack.com/services/) into its card first.",
+  "order": 3,
+  "nodes": [
+    {
+      "id": "txt",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Message",
+      "pos": [
+        40,
+        100
+      ],
+      "values": {
+        "value": "Hello from Aeonium!"
+      }
+    },
+    {
+      "id": "hook",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Webhook path",
+      "pos": [
+        40,
+        320
+      ],
+      "values": {
+        "value": ""
+      }
+    },
+    {
+      "id": "s",
+      "type": "chat.slack_webhook",
+      "kind": "api",
+      "title": "Slack Webhook",
+      "pos": [
+        400,
+        200
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/{webhook}",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "webhook",
+            "in": "path",
+            "type": "secret",
+            "value": "",
+            "required": true
+          },
+          {
+            "name": "text",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "required": true,
+            "multiline": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "response",
+          "type": "string",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        760,
+        200
+      ],
+      "values": {
+        "view": "text"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "txt",
+        "value"
+      ],
+      "to": [
+        "s",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "hook",
+        "value"
+      ],
+      "to": [
+        "s",
+        "webhook"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "response"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

@@ -136,7 +136,7 @@ class BundledWorkflowsRun(unittest.TestCase):
     node's own output paths, so this checks wiring (ports, params, conversions), not the real services."""
 
     @staticmethod
-    def fake_response(kwargs, api_nodes):
+    def fake_response(kwargs, api_nodes, extracts=None):
         node = api_nodes[kwargs["url"].split("?")[0]]
         paths = [o for o in node["outputs"]]
         samples = {"string": "{\"vendor\": \"Sample Co\"}", "number": 1.5, "integer": 3, "boolean": True, "json": {"k": "v"}, "image": "aGk=", "audio": "x"}
@@ -151,7 +151,13 @@ class BundledWorkflowsRun(unittest.TestCase):
             if path == "$":
                 raw_kind = kind
             elif not path.startswith("$"):
-                set_path(body, path.replace("*", "0"), samples.get(kind, "x"))
+                body = set_path(body, path.replace("*", "0"), samples.get(kind, "x"))
+        for path in (extracts or {}).get(kwargs["url"], []):   # what Convert-JSON-Extract nodes will look for
+            if path not in ("", "$"):
+                try:
+                    body = set_path(body, path.replace("*", "0"), 1.5)
+                except ValueError:
+                    pass
         if raw_kind == "audio":
             res.headers = {"Content-Type": "audio/mpeg"}
             res.iter_content.return_value = [b"ID3fake"]
@@ -172,6 +178,15 @@ class BundledWorkflowsRun(unittest.TestCase):
             with self.subTest(workflow=path.stem):
                 wf = json.loads(path.read_text())
                 api_nodes = {n["api"]["url"].split("?")[0]: n for n in wf["nodes"] if n.get("api")}
+                api_ids = {n["id"]: url for url, n in
+                           ((n["api"]["url"].split("?")[0], n) for n in wf["nodes"] if n.get("api"))}
+                extracts = {}                                  # url -> paths that JSON Extract nodes read from it
+                for n in wf["nodes"]:
+                    if n["type"] != "convert.extract":
+                        continue
+                    for l in wf.get("links", []):
+                        if l["to"] == [n["id"], "value"] and l["from"][0] in api_ids:
+                            extracts.setdefault(api_ids[l["from"][0]], []).append((n.get("values") or {}).get("path", "$"))
                 for n in wf["nodes"]:                         # fill the cards a person would fill in
                     vals = n.get("values")
                     if n["type"] in ("input.text", "input.secret") and vals and not vals["value"]:
@@ -185,7 +200,7 @@ class BundledWorkflowsRun(unittest.TestCase):
                     for key in api_nodes:
                         head = key.split("{")[0]
                         if kwargs["url"].startswith(head) and (("{" in key) or kwargs["url"] == key):
-                            return self.fake_response({"url": key}, api_nodes)
+                            return self.fake_response({"url": key}, api_nodes, extracts)
                     raise AssertionError("unexpected URL " + kwargs["url"])
 
                 with mock.patch.dict(os.environ, env), mock.patch("aeonium.api_call.requests.request", side_effect=prefix_request):

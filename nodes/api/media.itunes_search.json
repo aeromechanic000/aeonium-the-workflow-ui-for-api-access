@@ -1,0 +1,97 @@
+{
+  "type": "media.itunes_search",
+  "title": "iTunes Search",
+  "category": "Search",
+  "kind": "api",
+  "description": "Songs, albums, podcasts, ebooks and more from the Apple catalog. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://itunes.apple.com/search",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "term",
+        "in": "query",
+        "type": "string",
+        "value": "",
+        "required": true
+      },
+      {
+        "name": "media",
+        "in": "query",
+        "type": "string",
+        "value": "music"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "value": "5"
+      },
+      {
+        "name": "country",
+        "in": "query",
+        "type": "string",
+        "value": "US"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "count",
+      "type": "integer",
+      "path": "resultCount"
+    },
+    {
+      "name": "title0",
+      "type": "string",
+      "path": "results.0.trackName"
+    },
+    {
+      "name": "artist0",
+      "type": "string",
+      "path": "results.0.artistName"
+    },
+    {
+      "name": "url0",
+      "type": "string",
+      "path": "results.0.trackViewUrl"
+    },
+    {
+      "name": "preview0",
+      "type": "string",
+      "path": "results.0.previewUrl"
+    },
+    {
+      "name": "art0",
+      "type": "string",
+      "path": "results.0.artworkUrl100"
+    },
+    {
+      "name": "title1",
+      "type": "string",
+      "path": "results.1.trackName"
+    },
+    {
+      "name": "artist1",
+      "type": "string",
+      "path": "results.1.artistName"
+    },
+    {
+      "name": "url1",
+      "type": "string",
+      "path": "results.1.trackViewUrl"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

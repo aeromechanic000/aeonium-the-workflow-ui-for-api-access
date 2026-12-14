@@ -1,0 +1,34 @@
+{
+  "type": "data.dad_joke",
+  "title": "Dad Joke",
+  "category": "Data",
+  "kind": "api",
+  "description": "A random dad joke (icanhazdadjoke). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://icanhazdadjoke.com",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "accept",
+        "in": "header",
+        "type": "string",
+        "value": "application/json",
+        "target": "Accept"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "joke",
+      "type": "string",
+      "path": "joke"
+    }
+  ]
+}

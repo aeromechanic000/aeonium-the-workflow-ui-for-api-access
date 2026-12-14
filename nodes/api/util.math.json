@@ -1,0 +1,35 @@
+{
+  "type": "util.math",
+  "title": "Math",
+  "category": "Utility",
+  "kind": "api",
+  "description": "Calculate an expression with math.js (sqrt(2), 2^10, 5 kg * 3, 25 degC to degF). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://api.mathjs.org/v4/",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "expr",
+        "in": "query",
+        "type": "string",
+        "value": "",
+        "required": true,
+        "multiline": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "result",
+      "type": "string",
+      "path": "$"
+    }
+  ]
+}

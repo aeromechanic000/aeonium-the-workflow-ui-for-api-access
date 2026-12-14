@@ -1,0 +1,42 @@
+{
+  "type": "chat.slack_webhook",
+  "title": "Slack Webhook",
+  "category": "Messaging",
+  "kind": "api",
+  "description": "Post a message to a channel through an incoming webhook. Paste your webhook path (the part after hooks.slack.com/services/) into the card.",
+  "docs": "https://api.slack.com/messaging/webhooks",
+  "api": {
+    "method": "POST",
+    "url": "https://hooks.slack.com/services/{webhook}",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "webhook",
+        "in": "path",
+        "type": "secret",
+        "value": "",
+        "required": true
+      },
+      {
+        "name": "text",
+        "in": "body",
+        "type": "string",
+        "value": "",
+        "required": true,
+        "multiline": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "response",
+      "type": "string",
+      "path": "$"
+    }
+  ]
+}

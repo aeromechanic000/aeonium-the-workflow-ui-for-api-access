@@ -1,0 +1,239 @@
+{
+  "aeonium": "1.0",
+  "name": "Split a bill with tip",
+  "category": "Daily life",
+  "description": "Enter the bill, a tip percentage and the number of people to get what each person pays. No key needed.",
+  "order": 2,
+  "nodes": [
+    {
+      "id": "bill",
+      "type": "input.number",
+      "kind": "builtin",
+      "title": "Bill",
+      "pos": [
+        40,
+        60
+      ],
+      "values": {
+        "value": 86.5
+      }
+    },
+    {
+      "id": "tip",
+      "type": "input.number",
+      "kind": "builtin",
+      "title": "Tip %",
+      "pos": [
+        40,
+        220
+      ],
+      "values": {
+        "value": 15
+      }
+    },
+    {
+      "id": "people",
+      "type": "input.number",
+      "kind": "builtin",
+      "title": "People",
+      "pos": [
+        40,
+        380
+      ],
+      "values": {
+        "value": 4
+      }
+    },
+    {
+      "id": "sum",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Formula",
+      "pos": [
+        400,
+        220
+      ],
+      "values": {
+        "template": "format({{a}} * (1 + {{b}} / 100) / {{c}}, {notation: 'fixed', precision: 2})"
+      }
+    },
+    {
+      "id": "math",
+      "type": "util.math",
+      "kind": "api",
+      "title": "Math",
+      "pos": [
+        760,
+        220
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.mathjs.org/v4/",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "expr",
+            "in": "query",
+            "type": "string",
+            "value": "",
+            "required": true,
+            "multiline": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "result",
+          "type": "string",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Answer",
+      "pos": [
+        1120,
+        220
+      ],
+      "values": {
+        "template": "A bill of {{a}} with a {{b}} % tip, split between {{c}} people:\n\n## {{d}} each"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1480,
+        220
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1480,
+        480
+      ],
+      "values": {
+        "name": "each"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "bill",
+        "value"
+      ],
+      "to": [
+        "sum",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "tip",
+        "value"
+      ],
+      "to": [
+        "sum",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "people",
+        "value"
+      ],
+      "to": [
+        "sum",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "sum",
+        "text"
+      ],
+      "to": [
+        "math",
+        "expr"
+      ]
+    },
+    {
+      "from": [
+        "bill",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "tip",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "people",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "math",
+        "result"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

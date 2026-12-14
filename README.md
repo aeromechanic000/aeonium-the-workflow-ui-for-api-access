@@ -18,10 +18,10 @@
 
 ## Highlights
 
-- **Cards are API calls.** One blank *API Request* card plus ready-made ones, 41 nodes in total (OpenAI, Claude, Gemini, DeepSeek, Qwen, search, translation, weather, GitHub, chat bots and more).
+- **Cards are API calls.** One blank *API Request* card plus ready-made ones, 59 nodes in total (OpenAI, Claude, Gemini, DeepSeek, Qwen, search, translation, weather, GitHub, dictionary, recipes, holidays, world clock, crypto prices, QR codes, math, chat bots and more).
 - **Nodes are JSON files.** Drop a file in `nodes/` to install a new card.
 - **Workflows are JSON files.** Export, import, or run them from a script with one `curl`.
-- **23 ready-made workflows** in a library, plus your own in a *Customized* category.
+- **60 ready-made workflows** in a library, plus your own in a *Customized* category.
 - **AI assistant.** Describe a workflow (or a change) and any OpenAI- or Ollama-compatible model builds it. You review it before it is saved.
 - **Markdown description.** One click explains how a workflow works. No AI involved, and it is exportable next to the JSON.
 - **Safe by default.** Keys stay in environment variables, never in workflow files. Daylight and night themes with a color of your choice.
@@ -49,7 +49,7 @@ Try it: open **Library**, choose *City weather report*, and press **Run** (no ac
 | Add a node | Click it in the left panel, or drag it onto the canvas. Search by name or category. |
 | Connect | Drag from a round port on the right of a card to a port on the left of another. Double-click a line to remove it. |
 | Run | **Run** or `Ctrl+Enter`. Press again (now *Stop*) to cancel. A failed node makes its dependents *skipped*; other branches still run. |
-| Library | 23 workflows in 6 categories, each showing the environment variables it needs. Opening one asks first if the canvas has unsaved changes. |
+| Library | 60 workflows in 7 categories, each showing the environment variables it needs. Opening one asks first if the canvas has unsaved changes. |
 | Save | `Ctrl+S` stores the canvas in **Customized** (files in `workflows/customized/`, without tokens). In the Library you can rename or delete saved workflows. |
 | Describe | A Markdown explanation of the workflow (see below). |
 | AI | Create or edit a workflow from plain language (see below). |
@@ -163,9 +163,12 @@ Output keys: `name`, `path`, `type`, `prefix`.
 
 Built-in nodes (`"kind": "builtin"`, with an `op`) are implemented in `aeonium/engine.py`.
 
-Bundled API cards (41 nodes in total): OpenAI, Claude, Gemini, DeepSeek, Qwen, OpenRouter, Ollama and any
+Bundled API cards (59 nodes in total): OpenAI, Claude, Gemini, DeepSeek, Qwen, OpenRouter, Ollama and any
 OpenAI-compatible server; embeddings, image, transcription and speech; Tavily, Brave, Wikipedia, arXiv;
-DeepL; Open-Meteo, exchange rates, Hacker News; GitHub; Feishu and Telegram bots; HTTP echo.
+DeepL; Open-Meteo weather and air quality, exchange rates, crypto prices, earthquakes, IP location,
+Hacker News; GitHub; dictionary, recipes, public holidays, world clock, iTunes songs/podcasts/books,
+random facts and dad jokes; math, QR codes, DNS lookup, site status; Feishu, Telegram and Slack bots;
+HTTP echo.
 **Model names change often.** They are only default values in each card, so edit the card (or the JSON file)
 when a provider retires one.
 

@@ -1,0 +1,49 @@
+{
+  "type": "time.world_clock",
+  "title": "World Clock",
+  "category": "Data",
+  "kind": "api",
+  "description": "The current date and time in an IANA time zone, e.g. Asia/Shanghai. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://timeapi.io/api/Time/current/zone",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "timeZone",
+        "in": "query",
+        "type": "string",
+        "value": "UTC",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "date",
+      "type": "string",
+      "path": "date"
+    },
+    {
+      "name": "time",
+      "type": "string",
+      "path": "time"
+    },
+    {
+      "name": "day",
+      "type": "string",
+      "path": "dayOfWeek"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

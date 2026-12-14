@@ -62,8 +62,8 @@ aeonium/describe.py    deterministic Markdown description of a workflow (no AI, 
 aeonium/templates/     Jinja2 (base.html, index.html)
 aeonium/static/js/     vanilla JS: app.js (canvas editor), ai.js, describe.js, preview.js,
                        theme.js
-nodes/                 node definitions: input/ convert/ output/ api/ user/ (41 files)
-workflows/             bundled library workflows (26 files, each with "category")
+nodes/                 node definitions: input/ convert/ output/ api/ user/ (59 files)
+workflows/             bundled library workflows (60 files, each with "category")
 workflows/customized/  workflows saved from the UI
 tests/                 test_engine.py, test_library.py (unittest-style), test_ai.py (pytest)
 ```

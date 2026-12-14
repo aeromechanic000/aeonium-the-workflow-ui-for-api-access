@@ -1,0 +1,350 @@
+{
+  "aeonium": "1.0",
+  "name": "Three-day forecast",
+  "category": "Research & Data",
+  "description": "Highs, lows and rain chance for today and tomorrow (Open-Meteo). No key needed.",
+  "order": 8,
+  "nodes": [
+    {
+      "id": "city",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "City",
+      "pos": [
+        40,
+        200
+      ],
+      "values": {
+        "value": "Shanghai"
+      }
+    },
+    {
+      "id": "geo",
+      "type": "weather.geocode",
+      "kind": "api",
+      "title": "Geocode City",
+      "pos": [
+        400,
+        200
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://geocoding-api.open-meteo.com/v1/search",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "name",
+            "in": "query",
+            "type": "string",
+            "value": "Shanghai",
+            "required": true
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "type": "integer",
+            "value": "1"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "latitude",
+          "type": "number",
+          "path": "results.0.latitude"
+        },
+        {
+          "name": "longitude",
+          "type": "number",
+          "path": "results.0.longitude"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "path": "results.0.name"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "fc",
+      "type": "weather.open_meteo",
+      "kind": "api",
+      "title": "Forecast",
+      "pos": [
+        760,
+        200
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "latitude",
+            "in": "query",
+            "type": "number",
+            "value": "31.23",
+            "required": true
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "type": "number",
+            "value": "121.47",
+            "required": true
+          },
+          {
+            "name": "current",
+            "in": "query",
+            "type": "string",
+            "value": ""
+          },
+          {
+            "name": "daily",
+            "in": "query",
+            "type": "string",
+            "value": "temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+          },
+          {
+            "name": "forecast_days",
+            "in": "query",
+            "type": "integer",
+            "value": "3"
+          },
+          {
+            "name": "timezone",
+            "in": "query",
+            "type": "string",
+            "value": "auto"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "tmax0",
+          "type": "number",
+          "path": "daily.temperature_2m_max.0"
+        },
+        {
+          "name": "tmin0",
+          "type": "number",
+          "path": "daily.temperature_2m_min.0"
+        },
+        {
+          "name": "pop0",
+          "type": "number",
+          "path": "daily.precipitation_probability_max.0"
+        },
+        {
+          "name": "tmax1",
+          "type": "number",
+          "path": "daily.temperature_2m_max.1"
+        },
+        {
+          "name": "tmin1",
+          "type": "number",
+          "path": "daily.temperature_2m_min.1"
+        },
+        {
+          "name": "pop1",
+          "type": "number",
+          "path": "daily.precipitation_probability_max.1"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Today",
+      "pos": [
+        1120,
+        120
+      ],
+      "values": {
+        "template": "Today: {{a}} / {{b}} °C, rain {{c}} %"
+      }
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Both Days",
+      "pos": [
+        1480,
+        200
+      ],
+      "values": {
+        "template": "{{a}}\nTomorrow: {{b}} / {{c}} °C, rain {{d}} %"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1840,
+        200
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1840,
+        460
+      ],
+      "values": {
+        "name": "forecast"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "city",
+        "value"
+      ],
+      "to": [
+        "geo",
+        "name"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "latitude"
+      ],
+      "to": [
+        "fc",
+        "latitude"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "longitude"
+      ],
+      "to": [
+        "fc",
+        "longitude"
+      ]
+    },
+    {
+      "from": [
+        "fc",
+        "tmax0"
+      ],
+      "to": [
+        "today",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "fc",
+        "tmin0"
+      ],
+      "to": [
+        "today",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "fc",
+        "pop0"
+      ],
+      "to": [
+        "today",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "today",
+        "text"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "fc",
+        "tmax1"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "fc",
+        "tmin1"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "fc",
+        "pop1"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

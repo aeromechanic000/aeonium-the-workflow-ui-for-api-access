@@ -1,0 +1,200 @@
+{
+  "aeonium": "1.0",
+  "name": "Bitcoin price to Telegram",
+  "category": "Notifications",
+  "description": "Check the Bitcoin price and send it to a Telegram chat. The price needs no key; the sending needs a bot token and your chat ID typed into its card.",
+  "order": 4,
+  "nodes": [
+    {
+      "id": "c",
+      "type": "data.crypto_price",
+      "kind": "api",
+      "title": "Bitcoin Price",
+      "pos": [
+        400,
+        100
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.gateio.ws/api/v4/spot/tickers",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "currency_pair",
+            "in": "query",
+            "type": "string",
+            "value": "BTC_USDT",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "last",
+          "type": "string",
+          "path": "0.last"
+        },
+        {
+          "name": "change",
+          "type": "string",
+          "path": "0.change_percentage"
+        },
+        {
+          "name": "high",
+          "type": "string",
+          "path": "0.high_24h"
+        },
+        {
+          "name": "low",
+          "type": "string",
+          "path": "0.low_24h"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Message",
+      "pos": [
+        760,
+        100
+      ],
+      "values": {
+        "template": "Bitcoin: ${{a}} ({{b}} % in 24 h)"
+      }
+    },
+    {
+      "id": "tg",
+      "type": "chat.telegram_send",
+      "kind": "api",
+      "title": "Telegram Send",
+      "pos": [
+        1120,
+        100
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot{token}/sendMessage",
+        "auth": {
+          "type": "none"
+        },
+        "token": "{{env:TELEGRAM_BOT_TOKEN}}",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "chat_id",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "required": true
+          },
+          {
+            "name": "text",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "required": true,
+            "multiline": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "response",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Chat ID",
+      "pos": [
+        760,
+        320
+      ],
+      "values": {
+        "value": ""
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1480,
+        100
+      ],
+      "values": {
+        "view": "json"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "c",
+        "last"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "c",
+        "change"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "tg",
+        "text"
+      ]
+    },
+    {
+      "from": [
+        "chat",
+        "value"
+      ],
+      "to": [
+        "tg",
+        "chat_id"
+      ]
+    },
+    {
+      "from": [
+        "tg",
+        "response"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

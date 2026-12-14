@@ -1,0 +1,216 @@
+{
+  "aeonium": "1.0",
+  "name": "Recent earthquakes",
+  "category": "Research & Data",
+  "description": "The latest significant earthquakes worldwide (USGS). No key needed.",
+  "order": 5,
+  "nodes": [
+    {
+      "id": "mag",
+      "type": "input.number",
+      "kind": "builtin",
+      "title": "Minimum magnitude",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": 4.5
+      }
+    },
+    {
+      "id": "q",
+      "type": "data.earthquakes",
+      "kind": "api",
+      "title": "Earthquakes",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "format",
+            "in": "query",
+            "type": "string",
+            "value": "geojson"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "value": "5"
+          },
+          {
+            "name": "orderby",
+            "in": "query",
+            "type": "string",
+            "value": "time"
+          },
+          {
+            "name": "minmagnitude",
+            "in": "query",
+            "type": "number",
+            "value": ""
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "place0",
+          "type": "string",
+          "path": "features.0.properties.place"
+        },
+        {
+          "name": "mag0",
+          "type": "number",
+          "path": "features.0.properties.mag"
+        },
+        {
+          "name": "url0",
+          "type": "string",
+          "path": "features.0.properties.url"
+        },
+        {
+          "name": "place1",
+          "type": "string",
+          "path": "features.1.properties.place"
+        },
+        {
+          "name": "mag1",
+          "type": "number",
+          "path": "features.1.properties.mag"
+        },
+        {
+          "name": "count",
+          "type": "integer",
+          "path": "metadata.count"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "List",
+      "pos": [
+        760,
+        140
+      ],
+      "values": {
+        "template": "- **M{{a}}** {{b}}\n- **M{{c}}** {{d}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1120,
+        140
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1120,
+        400
+      ],
+      "values": {
+        "name": "earthquakes"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "mag",
+        "value"
+      ],
+      "to": [
+        "q",
+        "minmagnitude"
+      ]
+    },
+    {
+      "from": [
+        "q",
+        "mag0"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "q",
+        "place0"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "q",
+        "mag1"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "q",
+        "place1"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

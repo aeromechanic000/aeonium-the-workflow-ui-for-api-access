@@ -1,0 +1,54 @@
+{
+  "type": "data.crypto_price",
+  "title": "Crypto Price",
+  "category": "Data",
+  "kind": "api",
+  "description": "Spot price of a currency pair on Gate.io, e.g. BTC_USDT or ETH_USDT. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://api.gateio.ws/api/v4/spot/tickers",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "currency_pair",
+        "in": "query",
+        "type": "string",
+        "value": "BTC_USDT",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "last",
+      "type": "string",
+      "path": "0.last"
+    },
+    {
+      "name": "change",
+      "type": "string",
+      "path": "0.change_percentage"
+    },
+    {
+      "name": "high",
+      "type": "string",
+      "path": "0.high_24h"
+    },
+    {
+      "name": "low",
+      "type": "string",
+      "path": "0.low_24h"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

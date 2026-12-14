@@ -1,0 +1,176 @@
+{
+  "aeonium": "1.0",
+  "name": "Where is this IP?",
+  "category": "Daily life",
+  "description": "Country, city and ISP behind an IP address (ipwho.is). No key needed.",
+  "order": 15,
+  "nodes": [
+    {
+      "id": "ip",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "IP address",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": "8.8.8.8"
+      }
+    },
+    {
+      "id": "loc",
+      "type": "data.ip_location",
+      "kind": "api",
+      "title": "IP Location",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://ipwho.is/{ip}",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "ip",
+            "in": "path",
+            "type": "string",
+            "value": "8.8.8.8",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "ip",
+          "type": "string",
+          "path": "ip"
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "path": "city"
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "path": "region"
+        },
+        {
+          "name": "country",
+          "type": "string",
+          "path": "country"
+        },
+        {
+          "name": "flag",
+          "type": "string",
+          "path": "flag.emoji"
+        },
+        {
+          "name": "isp",
+          "type": "string",
+          "path": "connection.isp"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Where",
+      "pos": [
+        760,
+        140
+      ],
+      "values": {
+        "template": "{{a}} {{b}} — {{c}}\nISP: {{d}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1120,
+        140
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "ip",
+        "value"
+      ],
+      "to": [
+        "loc",
+        "ip"
+      ]
+    },
+    {
+      "from": [
+        "loc",
+        "flag"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "loc",
+        "ip"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "loc",
+        "city"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "loc",
+        "isp"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

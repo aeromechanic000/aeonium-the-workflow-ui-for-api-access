@@ -1,0 +1,175 @@
+{
+  "aeonium": "1.0",
+  "name": "DNS lookup",
+  "category": "Developer",
+  "description": "Resolve a domain name over DNS-over-HTTPS (Cloudflare). No key needed.",
+  "order": 5,
+  "nodes": [
+    {
+      "id": "d",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Domain",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": "github.com"
+      }
+    },
+    {
+      "id": "dns",
+      "type": "dev.dns_lookup",
+      "kind": "api",
+      "title": "DNS Lookup",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://dns.alidns.com/resolve",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "name",
+            "in": "query",
+            "type": "string",
+            "value": "github.com",
+            "required": true
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "type": "string",
+            "value": "A"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "name0",
+          "type": "string",
+          "path": "Question.name"
+        },
+        {
+          "name": "data0",
+          "type": "string",
+          "path": "Answer.0.data"
+        },
+        {
+          "name": "data1",
+          "type": "string",
+          "path": "Answer.1.data"
+        },
+        {
+          "name": "status",
+          "type": "integer",
+          "path": "Status"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Answer",
+      "pos": [
+        760,
+        140
+      ],
+      "values": {
+        "template": "## {{a}}\n- {{b}}"
+      }
+    },
+    {
+      "id": "raw",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Full Answer",
+      "pos": [
+        1120,
+        60
+      ],
+      "values": {
+        "view": "json"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1120,
+        280
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "d",
+        "value"
+      ],
+      "to": [
+        "dns",
+        "name"
+      ]
+    },
+    {
+      "from": [
+        "dns",
+        "name0"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "dns",
+        "data0"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "dns",
+        "raw"
+      ],
+      "to": [
+        "raw",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

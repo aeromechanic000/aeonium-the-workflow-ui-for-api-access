@@ -1,0 +1,70 @@
+{
+  "type": "data.meal_recipe",
+  "title": "Meal Recipe",
+  "category": "Data",
+  "kind": "api",
+  "description": "Search a recipe by dish name (TheMealDB). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://www.themealdb.com/api/json/v1/1/search.php",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "dish",
+        "in": "query",
+        "type": "string",
+        "value": "pasta",
+        "target": "s",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "name",
+      "type": "string",
+      "path": "meals.0.strMeal"
+    },
+    {
+      "name": "category",
+      "type": "string",
+      "path": "meals.0.strCategory"
+    },
+    {
+      "name": "area",
+      "type": "string",
+      "path": "meals.0.strArea"
+    },
+    {
+      "name": "instructions",
+      "type": "string",
+      "path": "meals.0.strInstructions"
+    },
+    {
+      "name": "image",
+      "type": "string",
+      "path": "meals.0.strMealThumb"
+    },
+    {
+      "name": "video",
+      "type": "string",
+      "path": "meals.0.strYoutube"
+    },
+    {
+      "name": "count",
+      "type": "json",
+      "path": "meals"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

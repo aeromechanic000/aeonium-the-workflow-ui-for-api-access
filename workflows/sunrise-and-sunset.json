@@ -1,0 +1,276 @@
+{
+  "aeonium": "1.0",
+  "name": "Sunrise and sunset",
+  "category": "Research & Data",
+  "description": "Today's sunrise, sunset and length of day for any city, in local time (Open-Meteo). No key needed.",
+  "order": 7,
+  "nodes": [
+    {
+      "id": "city",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "City",
+      "pos": [
+        40,
+        200
+      ],
+      "values": {
+        "value": "Shanghai"
+      }
+    },
+    {
+      "id": "geo",
+      "type": "weather.geocode",
+      "kind": "api",
+      "title": "Geocode City",
+      "pos": [
+        400,
+        200
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://geocoding-api.open-meteo.com/v1/search",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "name",
+            "in": "query",
+            "type": "string",
+            "value": "Shanghai",
+            "required": true
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "type": "integer",
+            "value": "1"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "latitude",
+          "type": "number",
+          "path": "results.0.latitude"
+        },
+        {
+          "name": "longitude",
+          "type": "number",
+          "path": "results.0.longitude"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "path": "results.0.name"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "sun",
+      "type": "weather.open_meteo",
+      "kind": "api",
+      "title": "Sun Times",
+      "pos": [
+        760,
+        200
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.open-meteo.com/v1/forecast",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "latitude",
+            "in": "query",
+            "type": "number",
+            "value": "31.23",
+            "required": true
+          },
+          {
+            "name": "longitude",
+            "in": "query",
+            "type": "number",
+            "value": "121.47",
+            "required": true
+          },
+          {
+            "name": "current",
+            "in": "query",
+            "type": "string",
+            "value": ""
+          },
+          {
+            "name": "daily",
+            "in": "query",
+            "type": "string",
+            "value": "sunrise,sunset,daylight_duration"
+          },
+          {
+            "name": "timezone",
+            "in": "query",
+            "type": "string",
+            "value": "auto"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "sunrise",
+          "type": "string",
+          "path": "daily.sunrise.0"
+        },
+        {
+          "name": "sunset",
+          "type": "string",
+          "path": "daily.sunset.0"
+        },
+        {
+          "name": "daylight",
+          "type": "number",
+          "path": "daily.daylight_duration.0"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Report",
+      "pos": [
+        1120,
+        200
+      ],
+      "values": {
+        "template": "- Sunrise: {{a}}\n- Sunset: {{b}}\n- Daylight: {{c}} seconds"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1480,
+        200
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1480,
+        460
+      ],
+      "values": {
+        "name": "sun"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "city",
+        "value"
+      ],
+      "to": [
+        "geo",
+        "name"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "latitude"
+      ],
+      "to": [
+        "sun",
+        "latitude"
+      ]
+    },
+    {
+      "from": [
+        "geo",
+        "longitude"
+      ],
+      "to": [
+        "sun",
+        "longitude"
+      ]
+    },
+    {
+      "from": [
+        "sun",
+        "sunrise"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "sun",
+        "sunset"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "sun",
+        "daylight"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

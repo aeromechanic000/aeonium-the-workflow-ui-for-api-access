@@ -1,0 +1,222 @@
+{
+  "aeonium": "1.0",
+  "name": "Find a song",
+  "category": "Daily life",
+  "description": "Search the Apple music catalog: title, artist, cover art and a link to listen. No key needed.",
+  "order": 13,
+  "nodes": [
+    {
+      "id": "q",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Song or artist",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": "fleetwood mac dreams"
+      }
+    },
+    {
+      "id": "s",
+      "type": "media.itunes_search",
+      "kind": "api",
+      "title": "iTunes Search",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://itunes.apple.com/search",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "term",
+            "in": "query",
+            "type": "string",
+            "value": "",
+            "required": true
+          },
+          {
+            "name": "media",
+            "in": "query",
+            "type": "string",
+            "value": "music"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "value": "5"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "type": "string",
+            "value": "US"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "count",
+          "type": "integer",
+          "path": "resultCount"
+        },
+        {
+          "name": "title0",
+          "type": "string",
+          "path": "results.0.trackName"
+        },
+        {
+          "name": "artist0",
+          "type": "string",
+          "path": "results.0.artistName"
+        },
+        {
+          "name": "url0",
+          "type": "string",
+          "path": "results.0.trackViewUrl"
+        },
+        {
+          "name": "preview0",
+          "type": "string",
+          "path": "results.0.previewUrl"
+        },
+        {
+          "name": "art0",
+          "type": "string",
+          "path": "results.0.artworkUrl100"
+        },
+        {
+          "name": "title1",
+          "type": "string",
+          "path": "results.1.trackName"
+        },
+        {
+          "name": "artist1",
+          "type": "string",
+          "path": "results.1.artistName"
+        },
+        {
+          "name": "url1",
+          "type": "string",
+          "path": "results.1.trackViewUrl"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Hit",
+      "pos": [
+        760,
+        80
+      ],
+      "values": {
+        "template": "## {{a}}\n{{b}}\n\n[Listen]({{c}})"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1120,
+        60
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "art",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Cover",
+      "pos": [
+        1120,
+        300
+      ],
+      "values": {
+        "view": "image"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "q",
+        "value"
+      ],
+      "to": [
+        "s",
+        "term"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "title0"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "artist0"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "url0"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "art0"
+      ],
+      "to": [
+        "art",
+        "value"
+      ]
+    }
+  ]
+}

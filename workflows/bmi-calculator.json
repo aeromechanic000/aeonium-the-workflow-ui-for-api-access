@@ -1,0 +1,206 @@
+{
+  "aeonium": "1.0",
+  "name": "BMI calculator",
+  "category": "Daily life",
+  "description": "Weight and height in, body mass index out. No key needed.",
+  "order": 3,
+  "nodes": [
+    {
+      "id": "weight",
+      "type": "input.number",
+      "kind": "builtin",
+      "title": "Weight (kg)",
+      "pos": [
+        40,
+        60
+      ],
+      "values": {
+        "value": 70
+      }
+    },
+    {
+      "id": "height",
+      "type": "input.number",
+      "kind": "builtin",
+      "title": "Height (cm)",
+      "pos": [
+        40,
+        220
+      ],
+      "values": {
+        "value": 175
+      }
+    },
+    {
+      "id": "formula",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Formula",
+      "pos": [
+        400,
+        140
+      ],
+      "values": {
+        "template": "format({{a}} / ({{b}} / 100)^2, {notation: 'fixed', precision: 1})"
+      }
+    },
+    {
+      "id": "math",
+      "type": "util.math",
+      "kind": "api",
+      "title": "Math",
+      "pos": [
+        760,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.mathjs.org/v4/",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "expr",
+            "in": "query",
+            "type": "string",
+            "value": "",
+            "required": true,
+            "multiline": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "result",
+          "type": "string",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Answer",
+      "pos": [
+        1120,
+        140
+      ],
+      "values": {
+        "template": "For {{a}} kg at {{b}} cm tall:\n\n## BMI {{c}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1480,
+        140
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1480,
+        400
+      ],
+      "values": {
+        "name": "bmi"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "weight",
+        "value"
+      ],
+      "to": [
+        "formula",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "height",
+        "value"
+      ],
+      "to": [
+        "formula",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "formula",
+        "text"
+      ],
+      "to": [
+        "math",
+        "expr"
+      ]
+    },
+    {
+      "from": [
+        "weight",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "height",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "math",
+        "result"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

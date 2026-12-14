@@ -1,0 +1,228 @@
+{
+  "aeonium": "1.0",
+  "name": "Find a meal recipe",
+  "category": "Daily life",
+  "description": "Search a dish by name and get the recipe with a picture (TheMealDB). No key needed.",
+  "order": 7,
+  "nodes": [
+    {
+      "id": "dish",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Dish",
+      "pos": [
+        40,
+        200
+      ],
+      "values": {
+        "value": "pasta"
+      }
+    },
+    {
+      "id": "meal",
+      "type": "data.meal_recipe",
+      "kind": "api",
+      "title": "Meal Recipe",
+      "pos": [
+        400,
+        200
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://www.themealdb.com/api/json/v1/1/search.php",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "dish",
+            "in": "query",
+            "type": "string",
+            "value": "pasta",
+            "target": "s",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "name",
+          "type": "string",
+          "path": "meals.0.strMeal"
+        },
+        {
+          "name": "category",
+          "type": "string",
+          "path": "meals.0.strCategory"
+        },
+        {
+          "name": "area",
+          "type": "string",
+          "path": "meals.0.strArea"
+        },
+        {
+          "name": "instructions",
+          "type": "string",
+          "path": "meals.0.strInstructions"
+        },
+        {
+          "name": "image",
+          "type": "string",
+          "path": "meals.0.strMealThumb"
+        },
+        {
+          "name": "video",
+          "type": "string",
+          "path": "meals.0.strYoutube"
+        },
+        {
+          "name": "count",
+          "type": "json",
+          "path": "meals"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Recipe",
+      "pos": [
+        760,
+        120
+      ],
+      "values": {
+        "template": "## {{a}}\n*{{b}} · {{c}}*\n\n{{d}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1120,
+        60
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "img",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Picture",
+      "pos": [
+        1120,
+        300
+      ],
+      "values": {
+        "view": "image"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1480,
+        480
+      ],
+      "values": {
+        "name": "recipe"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "dish",
+        "value"
+      ],
+      "to": [
+        "meal",
+        "dish"
+      ]
+    },
+    {
+      "from": [
+        "meal",
+        "name"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "meal",
+        "category"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "meal",
+        "area"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "meal",
+        "instructions"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "meal",
+        "image"
+      ],
+      "to": [
+        "img",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

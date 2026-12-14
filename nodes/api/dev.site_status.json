@@ -1,0 +1,39 @@
+{
+  "type": "dev.site_status",
+  "title": "Site Status",
+  "category": "Developer",
+  "kind": "api",
+  "description": "Open a website and report the HTTP status and response headers.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://{domain}",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "domain",
+        "in": "path",
+        "type": "string",
+        "value": "github.com",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "status",
+      "type": "integer",
+      "path": "$status"
+    },
+    {
+      "name": "headers",
+      "type": "json",
+      "path": "$headers"
+    }
+  ]
+}

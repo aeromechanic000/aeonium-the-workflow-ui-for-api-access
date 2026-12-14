@@ -1,0 +1,166 @@
+{
+  "aeonium": "1.0",
+  "name": "Next public holidays",
+  "category": "Daily life",
+  "description": "The next two public holidays for a country code such as US, DE or CN. No key needed.",
+  "order": 8,
+  "nodes": [
+    {
+      "id": "cc",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Country code",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": "US"
+      }
+    },
+    {
+      "id": "h",
+      "type": "data.holidays",
+      "kind": "api",
+      "title": "Public Holidays",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://date.nager.at/api/v3/NextPublicHolidays/{code}",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "code",
+            "in": "path",
+            "type": "string",
+            "value": "US",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "name0",
+          "type": "string",
+          "path": "0.name"
+        },
+        {
+          "name": "date0",
+          "type": "string",
+          "path": "0.date"
+        },
+        {
+          "name": "name1",
+          "type": "string",
+          "path": "1.name"
+        },
+        {
+          "name": "date1",
+          "type": "string",
+          "path": "1.date"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "List",
+      "pos": [
+        760,
+        140
+      ],
+      "values": {
+        "template": "- {{a}} — {{b}}\n- {{c}} — {{d}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1120,
+        140
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "cc",
+        "value"
+      ],
+      "to": [
+        "h",
+        "code"
+      ]
+    },
+    {
+      "from": [
+        "h",
+        "name0"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "h",
+        "date0"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "h",
+        "name1"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "h",
+        "date1"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

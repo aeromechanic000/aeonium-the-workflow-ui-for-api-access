@@ -1,0 +1,41 @@
+{
+  "type": "data.hackernews_top",
+  "title": "Hacker News Top",
+  "category": "Data",
+  "kind": "api",
+  "description": "The IDs of the current front-page stories, best first. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://hacker-news.firebaseio.com/v0/topstories.json",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": []
+  },
+  "outputs": [
+    {
+      "name": "first",
+      "type": "integer",
+      "path": "0"
+    },
+    {
+      "name": "second",
+      "type": "integer",
+      "path": "1"
+    },
+    {
+      "name": "third",
+      "type": "integer",
+      "path": "2"
+    },
+    {
+      "name": "ids",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

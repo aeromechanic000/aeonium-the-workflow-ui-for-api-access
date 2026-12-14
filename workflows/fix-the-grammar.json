@@ -1,0 +1,149 @@
+{
+  "aeonium": "1.0",
+  "name": "Fix the grammar",
+  "category": "Text & LLM",
+  "description": "Paste text with mistakes and get it back corrected, nothing else changed. Needs a DeepSeek key; swap in any other chat card.",
+  "order": 8,
+  "nodes": [
+    {
+      "id": "txt",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Text",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": "Their is many way's to propogate succulents, but their all need draining soil."
+      }
+    },
+    {
+      "id": "llm",
+      "type": "llm.deepseek_chat",
+      "kind": "api",
+      "title": "DeepSeek Chat",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "POST",
+        "url": "https://api.deepseek.com/chat/completions",
+        "auth": {
+          "type": "bearer"
+        },
+        "token": "{{env:DEEPSEEK_API_KEY}}",
+        "body_type": "json",
+        "timeout": 180,
+        "params": [
+          {
+            "name": "model",
+            "in": "body",
+            "type": "string",
+            "value": "deepseek-flash",
+            "required": true
+          },
+          {
+            "name": "system",
+            "in": "body",
+            "type": "string",
+            "value": "You correct grammar, spelling and punctuation. Reply with the corrected text only, keeping the original language, tone and line breaks.",
+            "target": "messages.0.content",
+            "set": {
+              "messages.0.role": "system"
+            }
+          },
+          {
+            "name": "prompt",
+            "in": "body",
+            "type": "string",
+            "value": "",
+            "target": "messages.1.content",
+            "set": {
+              "messages.1.role": "user"
+            },
+            "required": true,
+            "multiline": true
+          },
+          {
+            "name": "temperature",
+            "in": "body",
+            "type": "number",
+            "value": ""
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "text",
+          "type": "string",
+          "path": "choices.0.message.content"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        760,
+        60
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        760,
+        320
+      ],
+      "values": {
+        "name": "corrected"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "txt",
+        "value"
+      ],
+      "to": [
+        "llm",
+        "prompt"
+      ]
+    },
+    {
+      "from": [
+        "llm",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "llm",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

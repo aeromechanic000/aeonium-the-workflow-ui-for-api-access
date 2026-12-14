@@ -1,0 +1,54 @@
+{
+  "type": "data.holidays",
+  "title": "Public Holidays",
+  "category": "Data",
+  "kind": "api",
+  "description": "The next public holidays of a country by ISO code, e.g. US, DE, CN (Nager.Date). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://date.nager.at/api/v3/NextPublicHolidays/{code}",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "code",
+        "in": "path",
+        "type": "string",
+        "value": "US",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "name0",
+      "type": "string",
+      "path": "0.name"
+    },
+    {
+      "name": "date0",
+      "type": "string",
+      "path": "0.date"
+    },
+    {
+      "name": "name1",
+      "type": "string",
+      "path": "1.name"
+    },
+    {
+      "name": "date1",
+      "type": "string",
+      "path": "1.date"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

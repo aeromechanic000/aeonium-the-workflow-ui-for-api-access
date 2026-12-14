@@ -1,0 +1,270 @@
+{
+  "aeonium": "1.0",
+  "name": "Trending GitHub repos",
+  "category": "Developer",
+  "description": "Search GitHub repositories and sort by stars. No key needed (rate-limited).",
+  "order": 4,
+  "nodes": [
+    {
+      "id": "q",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Search",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": "topic:llm"
+      }
+    },
+    {
+      "id": "s",
+      "type": "dev.github_search",
+      "kind": "api",
+      "title": "GitHub Search",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.github.com/search/repositories",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "q",
+            "in": "query",
+            "type": "string",
+            "value": "topic:llm",
+            "required": true
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "type": "string",
+            "value": "stars"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "type": "string",
+            "value": "desc"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "type": "integer",
+            "value": "5"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "total",
+          "type": "integer",
+          "path": "total_count"
+        },
+        {
+          "name": "name0",
+          "type": "string",
+          "path": "items.0.full_name"
+        },
+        {
+          "name": "stars0",
+          "type": "integer",
+          "path": "items.0.stargazers_count"
+        },
+        {
+          "name": "url0",
+          "type": "string",
+          "path": "items.0.html_url"
+        },
+        {
+          "name": "desc0",
+          "type": "string",
+          "path": "items.0.description"
+        },
+        {
+          "name": "name1",
+          "type": "string",
+          "path": "items.1.full_name"
+        },
+        {
+          "name": "stars1",
+          "type": "integer",
+          "path": "items.1.stargazers_count"
+        },
+        {
+          "name": "url1",
+          "type": "string",
+          "path": "items.1.html_url"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "r0",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Repo 1",
+      "pos": [
+        760,
+        60
+      ],
+      "values": {
+        "template": "- [{{a}}]({{b}}) — ★ {{c}}"
+      }
+    },
+    {
+      "id": "r1",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Repo 2",
+      "pos": [
+        760,
+        260
+      ],
+      "values": {
+        "template": "- [{{a}}]({{b}}) — ★ {{c}}"
+      }
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "List",
+      "pos": [
+        1120,
+        160
+      ],
+      "values": {
+        "template": "{{a}}\n{{b}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1480,
+        160
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "q",
+        "value"
+      ],
+      "to": [
+        "s",
+        "q"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "name0"
+      ],
+      "to": [
+        "r0",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "url0"
+      ],
+      "to": [
+        "r0",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "stars0"
+      ],
+      "to": [
+        "r0",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "name1"
+      ],
+      "to": [
+        "r1",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "url1"
+      ],
+      "to": [
+        "r1",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "s",
+        "stars1"
+      ],
+      "to": [
+        "r1",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "r0",
+        "text"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "r1",
+        "text"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "aeonium": "1.0",
+  "name": "Crypto price check",
+  "category": "Daily life",
+  "description": "The current price of a Gate.io pair such as BTC_USDT or ETH_USDT, with the 24 h change. No key needed.",
+  "order": 10,
+  "nodes": [
+    {
+      "id": "pair",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Pair",
+      "pos": [
+        40,
+        140
+      ],
+      "values": {
+        "value": "BTC_USDT"
+      }
+    },
+    {
+      "id": "c",
+      "type": "data.crypto_price",
+      "kind": "api",
+      "title": "Crypto Price",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://api.gateio.ws/api/v4/spot/tickers",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "currency_pair",
+            "in": "query",
+            "type": "string",
+            "value": "BTC_USDT",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "last",
+          "type": "string",
+          "path": "0.last"
+        },
+        {
+          "name": "change",
+          "type": "string",
+          "path": "0.change_percentage"
+        },
+        {
+          "name": "high",
+          "type": "string",
+          "path": "0.high_24h"
+        },
+        {
+          "name": "low",
+          "type": "string",
+          "path": "0.low_24h"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Line",
+      "pos": [
+        760,
+        140
+      ],
+      "values": {
+        "template": "Last **${{a}}** ({{b}} % in 24 h)\nRange ${{c}} – ${{d}}"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1120,
+        140
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "pair",
+        "value"
+      ],
+      "to": [
+        "c",
+        "currency_pair"
+      ]
+    },
+    {
+      "from": [
+        "c",
+        "last"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "c",
+        "change"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "c",
+        "low"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "c",
+        "high"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

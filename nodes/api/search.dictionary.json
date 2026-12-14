@@ -1,0 +1,59 @@
+{
+  "type": "search.dictionary",
+  "title": "Dictionary",
+  "category": "Search",
+  "kind": "api",
+  "description": "Definition, phonetics and examples of an English word. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://api.dictionaryapi.dev/api/v2/entries/en/{word}",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "word",
+        "in": "path",
+        "type": "string",
+        "value": "hello",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "word",
+      "type": "string",
+      "path": "0.word"
+    },
+    {
+      "name": "phonetic",
+      "type": "string",
+      "path": "0.phonetic"
+    },
+    {
+      "name": "part",
+      "type": "string",
+      "path": "0.meanings.0.partOfSpeech"
+    },
+    {
+      "name": "definition",
+      "type": "string",
+      "path": "0.meanings.0.definitions.0.definition"
+    },
+    {
+      "name": "example",
+      "type": "string",
+      "path": "0.meanings.0.definitions.0.example"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

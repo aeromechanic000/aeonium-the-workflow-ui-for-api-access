@@ -1,0 +1,296 @@
+{
+  "aeonium": "1.0",
+  "name": "Hacker News front page",
+  "category": "Research & Data",
+  "description": "The top two stories on Hacker News right now. No key needed.",
+  "order": 9,
+  "nodes": [
+    {
+      "id": "top",
+      "type": "data.hackernews_top",
+      "kind": "api",
+      "title": "Hacker News Top",
+      "pos": [
+        400,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://hacker-news.firebaseio.com/v0/topstories.json",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": []
+      },
+      "outputs": [
+        {
+          "name": "first",
+          "type": "integer",
+          "path": "0"
+        },
+        {
+          "name": "second",
+          "type": "integer",
+          "path": "1"
+        },
+        {
+          "name": "third",
+          "type": "integer",
+          "path": "2"
+        },
+        {
+          "name": "ids",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "x0",
+      "type": "convert.extract",
+      "kind": "builtin",
+      "title": "Story 1 ID",
+      "pos": [
+        760,
+        60
+      ],
+      "values": {
+        "path": "0"
+      }
+    },
+    {
+      "id": "x1",
+      "type": "convert.extract",
+      "kind": "builtin",
+      "title": "Story 2 ID",
+      "pos": [
+        760,
+        260
+      ],
+      "values": {
+        "path": "1"
+      }
+    },
+    {
+      "id": "h0",
+      "type": "data.hackernews_item",
+      "kind": "api",
+      "title": "Story 1",
+      "pos": [
+        1120,
+        60
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://hacker-news.firebaseio.com/v0/item/{id}.json",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "string",
+            "value": "8863"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "title",
+          "type": "string",
+          "path": "title"
+        },
+        {
+          "name": "score",
+          "type": "integer",
+          "path": "score"
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "path": "url"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "h1",
+      "type": "data.hackernews_item",
+      "kind": "api",
+      "title": "Story 2",
+      "pos": [
+        1120,
+        260
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://hacker-news.firebaseio.com/v0/item/{id}.json",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "id",
+            "in": "path",
+            "type": "string",
+            "value": "8863"
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "title",
+          "type": "string",
+          "path": "title"
+        },
+        {
+          "name": "score",
+          "type": "integer",
+          "path": "score"
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "path": "url"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Front Page",
+      "pos": [
+        1480,
+        160
+      ],
+      "values": {
+        "template": "1. {{a}} ({{b}} points)\n2. {{c}} ({{d}} points)"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1840,
+        160
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "top",
+        "ids"
+      ],
+      "to": [
+        "x0",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "top",
+        "ids"
+      ],
+      "to": [
+        "x1",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "x0",
+        "value"
+      ],
+      "to": [
+        "h0",
+        "id"
+      ]
+    },
+    {
+      "from": [
+        "x1",
+        "value"
+      ],
+      "to": [
+        "h1",
+        "id"
+      ]
+    },
+    {
+      "from": [
+        "h0",
+        "title"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "h0",
+        "score"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "h1",
+        "title"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "h1",
+        "score"
+      ],
+      "to": [
+        "tpl",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    }
+  ]
+}

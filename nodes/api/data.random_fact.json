@@ -1,0 +1,33 @@
+{
+  "type": "data.random_fact",
+  "title": "Random Fact",
+  "category": "Data",
+  "kind": "api",
+  "description": "A random useless fact. No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://uselessfacts.jsph.pl/api/v2/facts/random",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "language",
+        "in": "query",
+        "type": "string",
+        "value": "en"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "text",
+      "type": "string",
+      "path": "text"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "type": "weather.air_quality",
+  "title": "Air Quality",
+  "category": "Data",
+  "kind": "api",
+  "description": "Current air quality for coordinates (Open-Meteo). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://air-quality-api.open-meteo.com/v1/air-quality",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "latitude",
+        "in": "query",
+        "type": "number",
+        "value": "31.23",
+        "required": true
+      },
+      {
+        "name": "longitude",
+        "in": "query",
+        "type": "number",
+        "value": "121.47",
+        "required": true
+      },
+      {
+        "name": "current",
+        "in": "query",
+        "type": "string",
+        "value": "european_aqi,pm10,pm2_5"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "aqi",
+      "type": "number",
+      "path": "current.european_aqi"
+    },
+    {
+      "name": "pm10",
+      "type": "number",
+      "path": "current.pm10"
+    },
+    {
+      "name": "pm25",
+      "type": "number",
+      "path": "current.pm2_5"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

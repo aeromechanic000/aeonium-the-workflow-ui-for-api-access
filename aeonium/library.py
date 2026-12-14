@@ -12,7 +12,7 @@ from .engine import WorkflowError, order, parse
 from .registry import ENV_RE
 
 CUSTOM = "Customized"
-ORDER = ["Getting started", "Text & LLM", "Images & Audio", "Research & Data", "Notifications", "Developer"]
+ORDER = ["Getting started", "Daily life", "Text & LLM", "Images & Audio", "Research & Data", "Notifications", "Developer"]
 CUSTOM_ID = re.compile(r"my-[0-9a-f]{8}")
 BUNDLED_ID = re.compile(r"std-[a-z0-9][a-z0-9._-]{0,60}")
 SENSITIVE = re.compile(r"(token|secret|password|passwd|api[-_]?key|authorization|bearer)", re.I)

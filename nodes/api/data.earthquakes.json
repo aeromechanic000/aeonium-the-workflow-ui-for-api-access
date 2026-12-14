@@ -1,0 +1,81 @@
+{
+  "type": "data.earthquakes",
+  "title": "Earthquakes",
+  "category": "Data",
+  "kind": "api",
+  "description": "The most recent earthquakes worldwide (USGS). No key needed.",
+  "docs": "",
+  "api": {
+    "method": "GET",
+    "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "format",
+        "in": "query",
+        "type": "string",
+        "value": "geojson"
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "value": "5"
+      },
+      {
+        "name": "orderby",
+        "in": "query",
+        "type": "string",
+        "value": "time"
+      },
+      {
+        "name": "minmagnitude",
+        "in": "query",
+        "type": "number",
+        "value": ""
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "place0",
+      "type": "string",
+      "path": "features.0.properties.place"
+    },
+    {
+      "name": "mag0",
+      "type": "number",
+      "path": "features.0.properties.mag"
+    },
+    {
+      "name": "url0",
+      "type": "string",
+      "path": "features.0.properties.url"
+    },
+    {
+      "name": "place1",
+      "type": "string",
+      "path": "features.1.properties.place"
+    },
+    {
+      "name": "mag1",
+      "type": "number",
+      "path": "features.1.properties.mag"
+    },
+    {
+      "name": "count",
+      "type": "integer",
+      "path": "metadata.count"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}
