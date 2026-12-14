@@ -189,12 +189,11 @@
         <button type="button" data-api-lang="curl" role="radio" aria-checked="true">curl</button>
         <button type="button" data-api-lang="python" role="radio" aria-checked="false">Python</button>
         <button type="button" data-api-lang="js" role="radio" aria-checked="false">JavaScript</button>
-        <span class="spacer"></span>
-        <button id="api-copy" class="btn small" type="button">{{ icon('copy') }}<span>Copy</span></button>
         <button id="api-reset" class="btn small" type="button" hidden>Reset to generated</button>
       </div>
       <textarea id="api-snippet" class="mono" spellcheck="false" aria-label="Code to call the workflow"></textarea>
       <div class="api-actions">
+        <button id="api-copy" class="btn" type="button">{{ icon('copy') }}<span>Copy</span></button>
         <button id="api-run" class="btn primary" type="button">{{ icon('play') }}<span>Run test</span></button>
         <span id="api-run-status" class="muted" role="status"></span>
       </div>
