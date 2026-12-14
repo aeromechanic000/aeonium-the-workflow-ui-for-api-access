@@ -1,0 +1,57 @@
+{
+  "type": "geo.photon_reverse",
+  "title": "Reverse Geocode (Photon)",
+  "category": "Data",
+  "kind": "api",
+  "description": "Coordinates to nearest address (Photon, OpenStreetMap data). No key needed.",
+  "docs": "https://photon.komoot.io/",
+  "api": {
+    "method": "GET",
+    "url": "https://photon.komoot.io/reverse",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "lat",
+        "in": "query",
+        "type": "number",
+        "value": "31.2304",
+        "required": true
+      },
+      {
+        "name": "lon",
+        "in": "query",
+        "type": "number",
+        "value": "121.4737",
+        "required": true
+      },
+      {
+        "name": "lang",
+        "in": "query",
+        "type": "string",
+        "value": "en"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "name",
+      "type": "string",
+      "path": "features.0.properties.name"
+    },
+    {
+      "name": "address",
+      "type": "json",
+      "path": "features.0.properties"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

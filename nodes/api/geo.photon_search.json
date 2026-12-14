@@ -1,0 +1,71 @@
+{
+  "type": "geo.photon_search",
+  "title": "Geocode Address (Photon)",
+  "category": "Data",
+  "kind": "api",
+  "description": "Address text to coordinates (Photon, OpenStreetMap data). No key needed.",
+  "docs": "https://photon.komoot.io/",
+  "api": {
+    "method": "GET",
+    "url": "https://photon.komoot.io/api",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "q",
+        "in": "query",
+        "type": "string",
+        "value": "1600 Pennsylvania Avenue NW, Washington, DC, United States",
+        "required": true
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "value": "1"
+      },
+      {
+        "name": "lang",
+        "in": "query",
+        "type": "string",
+        "value": "en"
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "latitude",
+      "type": "number",
+      "path": "features.0.geometry.coordinates.1"
+    },
+    {
+      "name": "longitude",
+      "type": "number",
+      "path": "features.0.geometry.coordinates.0"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "path": "features.0.properties.name"
+    },
+    {
+      "name": "city",
+      "type": "string",
+      "path": "features.0.properties.city"
+    },
+    {
+      "name": "country",
+      "type": "string",
+      "path": "features.0.properties.country"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

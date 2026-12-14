@@ -2,7 +2,7 @@
   "aeonium": "1.0",
   "name": "Address to coordinates",
   "category": "Daily life",
-  "description": "Turn a hierarchical address (street, city, state, country) into latitude and longitude (OpenStreetMap Nominatim). No key needed.",
+  "description": "Turn a hierarchical address (street, city, state, country) into latitude and longitude (Photon, OpenStreetMap data). No key needed.",
   "order": 16,
   "nodes": [
     {
@@ -58,17 +58,30 @@
       }
     },
     {
+      "id": "join",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Join Address",
+      "pos": [
+        440,
+        200
+      ],
+      "values": {
+        "template": "{{a}}, {{b}}, {{c}}, {{d}}"
+      }
+    },
+    {
       "id": "fwd",
-      "type": "geo.nominatim_search",
+      "type": "geo.photon_search",
       "kind": "api",
       "title": "Geocode Address",
       "pos": [
-        440,
-        160
+        880,
+        200
       ],
       "api": {
         "method": "GET",
-        "url": "https://nominatim.openstreetmap.org/search",
+        "url": "https://photon.komoot.io/api",
         "auth": {
           "type": "none"
         },
@@ -77,46 +90,11 @@
         "timeout": 60,
         "params": [
           {
-            "name": "street",
+            "name": "q",
             "in": "query",
             "type": "string",
-            "value": "1600 Pennsylvania Avenue NW"
-          },
-          {
-            "name": "city",
-            "in": "query",
-            "type": "string",
-            "value": "Washington"
-          },
-          {
-            "name": "county",
-            "in": "query",
-            "type": "string",
-            "value": ""
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "type": "string",
-            "value": "DC"
-          },
-          {
-            "name": "country",
-            "in": "query",
-            "type": "string",
-            "value": "United States"
-          },
-          {
-            "name": "postalcode",
-            "in": "query",
-            "type": "string",
-            "value": ""
-          },
-          {
-            "name": "countrycodes",
-            "in": "query",
-            "type": "string",
-            "value": ""
+            "value": "1600 Pennsylvania Avenue NW, Washington, DC, United States",
+            "required": true
           },
           {
             "name": "limit",
@@ -125,18 +103,10 @@
             "value": "1"
           },
           {
-            "name": "accept_language",
+            "name": "lang",
             "in": "query",
             "type": "string",
-            "value": "en",
-            "target": "accept-language"
-          },
-          {
-            "name": "format",
-            "in": "query",
-            "type": "string",
-            "value": "jsonv2",
-            "required": true
+            "value": "en"
           }
         ]
       },
@@ -144,17 +114,27 @@
         {
           "name": "latitude",
           "type": "number",
-          "path": "0.lat"
+          "path": "features.0.geometry.coordinates.1"
         },
         {
           "name": "longitude",
           "type": "number",
-          "path": "0.lon"
+          "path": "features.0.geometry.coordinates.0"
         },
         {
-          "name": "display_name",
+          "name": "name",
           "type": "string",
-          "path": "0.display_name"
+          "path": "features.0.properties.name"
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "path": "features.0.properties.city"
+        },
+        {
+          "name": "country",
+          "type": "string",
+          "path": "features.0.properties.country"
         },
         {
           "name": "raw",
@@ -169,11 +149,11 @@
       "kind": "builtin",
       "title": "Report",
       "pos": [
-        880,
-        160
+        1320,
+        200
       ],
       "values": {
-        "template": "## {{a}}\n- Latitude: **{{b}}**\n- Longitude: **{{c}}**"
+        "template": "## {{a}}, {{b}}\n- Latitude: **{{c}}**\n- Longitude: **{{d}}**"
       }
     },
     {
@@ -182,7 +162,7 @@
       "kind": "builtin",
       "title": "Preview",
       "pos": [
-        1320,
+        1760,
         100
       ],
       "values": {
@@ -195,8 +175,8 @@
       "kind": "builtin",
       "title": "Output",
       "pos": [
-        1320,
-        370
+        1760,
+        380
       ],
       "values": {
         "name": "report"
@@ -210,8 +190,8 @@
         "value"
       ],
       "to": [
-        "fwd",
-        "street"
+        "join",
+        "a"
       ]
     },
     {
@@ -220,8 +200,8 @@
         "value"
       ],
       "to": [
-        "fwd",
-        "city"
+        "join",
+        "b"
       ]
     },
     {
@@ -230,8 +210,8 @@
         "value"
       ],
       "to": [
-        "fwd",
-        "state"
+        "join",
+        "c"
       ]
     },
     {
@@ -240,14 +220,24 @@
         "value"
       ],
       "to": [
+        "join",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "join",
+        "text"
+      ],
+      "to": [
         "fwd",
-        "country"
+        "q"
       ]
     },
     {
       "from": [
         "fwd",
-        "display_name"
+        "name"
       ],
       "to": [
         "tpl",
@@ -257,7 +247,7 @@
     {
       "from": [
         "fwd",
-        "latitude"
+        "country"
       ],
       "to": [
         "tpl",
@@ -267,11 +257,21 @@
     {
       "from": [
         "fwd",
-        "longitude"
+        "latitude"
       ],
       "to": [
         "tpl",
         "c"
+      ]
+    },
+    {
+      "from": [
+        "fwd",
+        "longitude"
+      ],
+      "to": [
+        "tpl",
+        "d"
       ]
     },
     {

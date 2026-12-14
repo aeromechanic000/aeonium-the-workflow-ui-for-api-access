@@ -2,7 +2,7 @@
   "aeonium": "1.0",
   "name": "Coordinates to address",
   "category": "Daily life",
-  "description": "Turn latitude and longitude back into the nearest street address (OpenStreetMap Nominatim). No key needed.",
+  "description": "Turn latitude and longitude back into the nearest address (Photon, OpenStreetMap data). No key needed.",
   "order": 17,
   "nodes": [
     {
@@ -33,7 +33,7 @@
     },
     {
       "id": "rev",
-      "type": "geo.nominatim_reverse",
+      "type": "geo.photon_reverse",
       "kind": "api",
       "title": "Reverse Geocode",
       "pos": [
@@ -42,7 +42,7 @@
       ],
       "api": {
         "method": "GET",
-        "url": "https://nominatim.openstreetmap.org/reverse",
+        "url": "https://photon.komoot.io/reverse",
         "auth": {
           "type": "none"
         },
@@ -65,37 +65,23 @@
             "required": true
           },
           {
-            "name": "zoom",
-            "in": "query",
-            "type": "integer",
-            "value": "18"
-          },
-          {
-            "name": "accept_language",
+            "name": "lang",
             "in": "query",
             "type": "string",
-            "value": "en",
-            "target": "accept-language"
-          },
-          {
-            "name": "format",
-            "in": "query",
-            "type": "string",
-            "value": "jsonv2",
-            "required": true
+            "value": "en"
           }
         ]
       },
       "outputs": [
         {
-          "name": "display_name",
+          "name": "name",
           "type": "string",
-          "path": "display_name"
+          "path": "features.0.properties.name"
         },
         {
           "name": "address",
           "type": "json",
-          "path": "address"
+          "path": "features.0.properties"
         },
         {
           "name": "raw",
@@ -114,7 +100,7 @@
         140
       ],
       "values": {
-        "template": "At {{b}}, {{c}} the nearest address is:\n\n**{{a}}**"
+        "template": "At {{b}}, {{c}} the nearest place is:\n\n**{{a}}**"
       }
     },
     {
@@ -168,7 +154,7 @@
     {
       "from": [
         "rev",
-        "display_name"
+        "name"
       ],
       "to": [
         "tpl",

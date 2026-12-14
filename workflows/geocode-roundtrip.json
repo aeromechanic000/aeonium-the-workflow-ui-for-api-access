@@ -2,7 +2,7 @@
   "aeonium": "1.0",
   "name": "Geocode round-trip",
   "category": "Daily life",
-  "description": "Geocode a hierarchical address into coordinates, then reverse geocode those coordinates back into an address — both directions of OpenStreetMap Nominatim in one run. No key needed.",
+  "description": "Geocode a hierarchical address into coordinates, then reverse geocode those coordinates back into an address — both directions of geocoding (Photon, OpenStreetMap data) in one run. No key needed.",
   "order": 18,
   "nodes": [
     {
@@ -58,17 +58,30 @@
       }
     },
     {
+      "id": "join",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Join Address",
+      "pos": [
+        440,
+        200
+      ],
+      "values": {
+        "template": "{{a}}, {{b}}, {{c}}, {{d}}"
+      }
+    },
+    {
       "id": "fwd",
-      "type": "geo.nominatim_search",
+      "type": "geo.photon_search",
       "kind": "api",
       "title": "Address → Coordinates",
       "pos": [
-        440,
-        170
+        880,
+        200
       ],
       "api": {
         "method": "GET",
-        "url": "https://nominatim.openstreetmap.org/search",
+        "url": "https://photon.komoot.io/api",
         "auth": {
           "type": "none"
         },
@@ -77,46 +90,11 @@
         "timeout": 60,
         "params": [
           {
-            "name": "street",
+            "name": "q",
             "in": "query",
             "type": "string",
-            "value": "1600 Pennsylvania Avenue NW"
-          },
-          {
-            "name": "city",
-            "in": "query",
-            "type": "string",
-            "value": "Washington"
-          },
-          {
-            "name": "county",
-            "in": "query",
-            "type": "string",
-            "value": ""
-          },
-          {
-            "name": "state",
-            "in": "query",
-            "type": "string",
-            "value": "DC"
-          },
-          {
-            "name": "country",
-            "in": "query",
-            "type": "string",
-            "value": "United States"
-          },
-          {
-            "name": "postalcode",
-            "in": "query",
-            "type": "string",
-            "value": ""
-          },
-          {
-            "name": "countrycodes",
-            "in": "query",
-            "type": "string",
-            "value": ""
+            "value": "1600 Pennsylvania Avenue NW, Washington, DC, United States",
+            "required": true
           },
           {
             "name": "limit",
@@ -125,18 +103,10 @@
             "value": "1"
           },
           {
-            "name": "accept_language",
+            "name": "lang",
             "in": "query",
             "type": "string",
-            "value": "en",
-            "target": "accept-language"
-          },
-          {
-            "name": "format",
-            "in": "query",
-            "type": "string",
-            "value": "jsonv2",
-            "required": true
+            "value": "en"
           }
         ]
       },
@@ -144,17 +114,27 @@
         {
           "name": "latitude",
           "type": "number",
-          "path": "0.lat"
+          "path": "features.0.geometry.coordinates.1"
         },
         {
           "name": "longitude",
           "type": "number",
-          "path": "0.lon"
+          "path": "features.0.geometry.coordinates.0"
         },
         {
-          "name": "display_name",
+          "name": "name",
           "type": "string",
-          "path": "0.display_name"
+          "path": "features.0.properties.name"
+        },
+        {
+          "name": "city",
+          "type": "string",
+          "path": "features.0.properties.city"
+        },
+        {
+          "name": "country",
+          "type": "string",
+          "path": "features.0.properties.country"
         },
         {
           "name": "raw",
@@ -165,16 +145,16 @@
     },
     {
       "id": "rev",
-      "type": "geo.nominatim_reverse",
+      "type": "geo.photon_reverse",
       "kind": "api",
       "title": "Coordinates → Address",
       "pos": [
-        880,
-        170
+        1320,
+        200
       ],
       "api": {
         "method": "GET",
-        "url": "https://nominatim.openstreetmap.org/reverse",
+        "url": "https://photon.komoot.io/reverse",
         "auth": {
           "type": "none"
         },
@@ -186,48 +166,34 @@
             "name": "lat",
             "in": "query",
             "type": "number",
-            "value": "38.8977",
+            "value": "38.8976387",
             "required": true
           },
           {
             "name": "lon",
             "in": "query",
             "type": "number",
-            "value": "-77.0365",
+            "value": "-77.0365525",
             "required": true
           },
           {
-            "name": "zoom",
-            "in": "query",
-            "type": "integer",
-            "value": "18"
-          },
-          {
-            "name": "accept_language",
+            "name": "lang",
             "in": "query",
             "type": "string",
-            "value": "en",
-            "target": "accept-language"
-          },
-          {
-            "name": "format",
-            "in": "query",
-            "type": "string",
-            "value": "jsonv2",
-            "required": true
+            "value": "en"
           }
         ]
       },
       "outputs": [
         {
-          "name": "display_name",
+          "name": "name",
           "type": "string",
-          "path": "display_name"
+          "path": "features.0.properties.name"
         },
         {
           "name": "address",
           "type": "json",
-          "path": "address"
+          "path": "features.0.properties"
         },
         {
           "name": "raw",
@@ -242,11 +208,11 @@
       "kind": "builtin",
       "title": "Round-trip",
       "pos": [
-        1320,
-        170
+        1760,
+        200
       ],
       "values": {
-        "template": "## Address → coordinates\n{{a}}\n\n- Latitude: **{{b}}**\n- Longitude: **{{c}}**\n\n## Coordinates → address\n{{d}}"
+        "template": "## Address → coordinates\n**{{a}}**\n\n- Latitude: **{{b}}**\n- Longitude: **{{c}}**\n\n## Coordinates → address\n**{{d}}**"
       }
     },
     {
@@ -255,8 +221,8 @@
       "kind": "builtin",
       "title": "Preview",
       "pos": [
-        1760,
-        110
+        2200,
+        140
       ],
       "values": {
         "view": "markdown"
@@ -270,8 +236,8 @@
         "value"
       ],
       "to": [
-        "fwd",
-        "street"
+        "join",
+        "a"
       ]
     },
     {
@@ -280,8 +246,8 @@
         "value"
       ],
       "to": [
-        "fwd",
-        "city"
+        "join",
+        "b"
       ]
     },
     {
@@ -290,8 +256,8 @@
         "value"
       ],
       "to": [
-        "fwd",
-        "state"
+        "join",
+        "c"
       ]
     },
     {
@@ -300,8 +266,18 @@
         "value"
       ],
       "to": [
+        "join",
+        "d"
+      ]
+    },
+    {
+      "from": [
+        "join",
+        "text"
+      ],
+      "to": [
         "fwd",
-        "country"
+        "q"
       ]
     },
     {
@@ -327,7 +303,7 @@
     {
       "from": [
         "fwd",
-        "display_name"
+        "name"
       ],
       "to": [
         "tpl",
@@ -357,7 +333,7 @@
     {
       "from": [
         "rev",
-        "display_name"
+        "name"
       ],
       "to": [
         "tpl",
