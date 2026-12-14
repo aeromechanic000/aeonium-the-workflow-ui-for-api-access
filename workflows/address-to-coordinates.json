@@ -1,0 +1,298 @@
+{
+  "aeonium": "1.0",
+  "name": "Address to coordinates",
+  "category": "Daily life",
+  "description": "Turn a hierarchical address (street, city, state, country) into latitude and longitude (OpenStreetMap Nominatim). No key needed.",
+  "order": 16,
+  "nodes": [
+    {
+      "id": "street",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Street",
+      "pos": [
+        40,
+        40
+      ],
+      "values": {
+        "value": "1600 Pennsylvania Avenue NW"
+      }
+    },
+    {
+      "id": "city",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "City",
+      "pos": [
+        40,
+        164
+      ],
+      "values": {
+        "value": "Washington"
+      }
+    },
+    {
+      "id": "state",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "State",
+      "pos": [
+        40,
+        288
+      ],
+      "values": {
+        "value": "DC"
+      }
+    },
+    {
+      "id": "country",
+      "type": "input.text",
+      "kind": "builtin",
+      "title": "Country",
+      "pos": [
+        40,
+        412
+      ],
+      "values": {
+        "value": "United States"
+      }
+    },
+    {
+      "id": "fwd",
+      "type": "geo.nominatim_search",
+      "kind": "api",
+      "title": "Geocode Address",
+      "pos": [
+        440,
+        160
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://nominatim.openstreetmap.org/search",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "street",
+            "in": "query",
+            "type": "string",
+            "value": "1600 Pennsylvania Avenue NW"
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "type": "string",
+            "value": "Washington"
+          },
+          {
+            "name": "county",
+            "in": "query",
+            "type": "string",
+            "value": ""
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "type": "string",
+            "value": "DC"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "type": "string",
+            "value": "United States"
+          },
+          {
+            "name": "postalcode",
+            "in": "query",
+            "type": "string",
+            "value": ""
+          },
+          {
+            "name": "countrycodes",
+            "in": "query",
+            "type": "string",
+            "value": ""
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "type": "integer",
+            "value": "1"
+          },
+          {
+            "name": "accept_language",
+            "in": "query",
+            "type": "string",
+            "value": "en",
+            "target": "accept-language"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "type": "string",
+            "value": "jsonv2",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "latitude",
+          "type": "number",
+          "path": "0.lat"
+        },
+        {
+          "name": "longitude",
+          "type": "number",
+          "path": "0.lon"
+        },
+        {
+          "name": "display_name",
+          "type": "string",
+          "path": "0.display_name"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Report",
+      "pos": [
+        880,
+        160
+      ],
+      "values": {
+        "template": "## {{a}}\n- Latitude: **{{b}}**\n- Longitude: **{{c}}**"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1320,
+        100
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1320,
+        370
+      ],
+      "values": {
+        "name": "report"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "street",
+        "value"
+      ],
+      "to": [
+        "fwd",
+        "street"
+      ]
+    },
+    {
+      "from": [
+        "city",
+        "value"
+      ],
+      "to": [
+        "fwd",
+        "city"
+      ]
+    },
+    {
+      "from": [
+        "state",
+        "value"
+      ],
+      "to": [
+        "fwd",
+        "state"
+      ]
+    },
+    {
+      "from": [
+        "country",
+        "value"
+      ],
+      "to": [
+        "fwd",
+        "country"
+      ]
+    },
+    {
+      "from": [
+        "fwd",
+        "display_name"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "fwd",
+        "latitude"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "fwd",
+        "longitude"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}

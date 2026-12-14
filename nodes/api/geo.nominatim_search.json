@@ -1,0 +1,104 @@
+{
+  "type": "geo.nominatim_search",
+  "title": "Geocode Address (Nominatim)",
+  "category": "Data",
+  "kind": "api",
+  "description": "Hierarchical address (street, city, state, country) to coordinates (OpenStreetMap Nominatim). No key needed.",
+  "docs": "https://nominatim.org/release-docs/latest/api/Search/",
+  "api": {
+    "method": "GET",
+    "url": "https://nominatim.openstreetmap.org/search",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "street",
+        "in": "query",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "city",
+        "in": "query",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "county",
+        "in": "query",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "state",
+        "in": "query",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "country",
+        "in": "query",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "postalcode",
+        "in": "query",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "countrycodes",
+        "in": "query",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "limit",
+        "in": "query",
+        "type": "integer",
+        "value": "1"
+      },
+      {
+        "name": "accept_language",
+        "in": "query",
+        "type": "string",
+        "value": "en",
+        "target": "accept-language"
+      },
+      {
+        "name": "format",
+        "in": "query",
+        "type": "string",
+        "value": "jsonv2",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "latitude",
+      "type": "number",
+      "path": "0.lat"
+    },
+    {
+      "name": "longitude",
+      "type": "number",
+      "path": "0.lon"
+    },
+    {
+      "name": "display_name",
+      "type": "string",
+      "path": "0.display_name"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

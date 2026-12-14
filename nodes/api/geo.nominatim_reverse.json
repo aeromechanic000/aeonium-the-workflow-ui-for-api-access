@@ -1,0 +1,71 @@
+{
+  "type": "geo.nominatim_reverse",
+  "title": "Reverse Geocode (Nominatim)",
+  "category": "Data",
+  "kind": "api",
+  "description": "Coordinates to nearest street address (OpenStreetMap Nominatim). No key needed.",
+  "docs": "https://nominatim.org/release-docs/latest/api/Reverse/",
+  "api": {
+    "method": "GET",
+    "url": "https://nominatim.openstreetmap.org/reverse",
+    "auth": {
+      "type": "none"
+    },
+    "token": "",
+    "body_type": "json",
+    "timeout": 60,
+    "params": [
+      {
+        "name": "lat",
+        "in": "query",
+        "type": "number",
+        "value": "31.2304",
+        "required": true
+      },
+      {
+        "name": "lon",
+        "in": "query",
+        "type": "number",
+        "value": "121.4737",
+        "required": true
+      },
+      {
+        "name": "zoom",
+        "in": "query",
+        "type": "integer",
+        "value": "18"
+      },
+      {
+        "name": "accept_language",
+        "in": "query",
+        "type": "string",
+        "value": "en",
+        "target": "accept-language"
+      },
+      {
+        "name": "format",
+        "in": "query",
+        "type": "string",
+        "value": "jsonv2",
+        "required": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "name": "display_name",
+      "type": "string",
+      "path": "display_name"
+    },
+    {
+      "name": "address",
+      "type": "json",
+      "path": "address"
+    },
+    {
+      "name": "raw",
+      "type": "json",
+      "path": "$"
+    }
+  ]
+}

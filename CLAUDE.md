@@ -12,7 +12,7 @@ Design principles that shape the code:
 
 - **Nodes are data, not code.** A node is one JSON file dropped anywhere under `nodes/`; only the small
   set of builtin ops (input/convert/output) is implemented in Python (`aeonium/engine.py`). Every API
-  card — including all 28 bundled ones — is just prefilled configuration of the generic API node.
+  card — including all 48 bundled ones — is just prefilled configuration of the generic API node.
 - **Workflow files are self-contained.** API nodes carry their full `api` config inside the workflow, so
   a file runs even when its node type is not installed on this machine.
 - **Safe by default.** No login (bind loopback); keys live in environment variables referenced as
@@ -62,8 +62,8 @@ aeonium/describe.py    deterministic Markdown description of a workflow (no AI, 
 aeonium/templates/     Jinja2 (base.html, index.html)
 aeonium/static/js/     vanilla JS: app.js (canvas editor), ai.js, describe.js, api.js (REST panel:
                        docs, curl/Python/JS snippet tester, call log), preview.js, theme.js
-nodes/                 node definitions: input/ convert/ output/ api/ user/ (59 files)
-workflows/             bundled library workflows (60 files, each with "category")
+nodes/                 node definitions: input/ convert/ output/ api/ user/ (61 files)
+workflows/             bundled library workflows (63 files, each with "category")
 workflows/customized/  workflows saved from the UI
 tests/                 test_engine.py, test_library.py (unittest-style), test_ai.py (pytest)
 ```

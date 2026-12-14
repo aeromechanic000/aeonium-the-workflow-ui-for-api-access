@@ -1,0 +1,219 @@
+{
+  "aeonium": "1.0",
+  "name": "Coordinates to address",
+  "category": "Daily life",
+  "description": "Turn latitude and longitude back into the nearest street address (OpenStreetMap Nominatim). No key needed.",
+  "order": 17,
+  "nodes": [
+    {
+      "id": "lat",
+      "type": "input.number",
+      "kind": "builtin",
+      "title": "Latitude",
+      "pos": [
+        40,
+        60
+      ],
+      "values": {
+        "value": 31.2304
+      }
+    },
+    {
+      "id": "lon",
+      "type": "input.number",
+      "kind": "builtin",
+      "title": "Longitude",
+      "pos": [
+        40,
+        220
+      ],
+      "values": {
+        "value": 121.4737
+      }
+    },
+    {
+      "id": "rev",
+      "type": "geo.nominatim_reverse",
+      "kind": "api",
+      "title": "Reverse Geocode",
+      "pos": [
+        440,
+        140
+      ],
+      "api": {
+        "method": "GET",
+        "url": "https://nominatim.openstreetmap.org/reverse",
+        "auth": {
+          "type": "none"
+        },
+        "token": "",
+        "body_type": "json",
+        "timeout": 60,
+        "params": [
+          {
+            "name": "lat",
+            "in": "query",
+            "type": "number",
+            "value": "31.2304",
+            "required": true
+          },
+          {
+            "name": "lon",
+            "in": "query",
+            "type": "number",
+            "value": "121.4737",
+            "required": true
+          },
+          {
+            "name": "zoom",
+            "in": "query",
+            "type": "integer",
+            "value": "18"
+          },
+          {
+            "name": "accept_language",
+            "in": "query",
+            "type": "string",
+            "value": "en",
+            "target": "accept-language"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "type": "string",
+            "value": "jsonv2",
+            "required": true
+          }
+        ]
+      },
+      "outputs": [
+        {
+          "name": "display_name",
+          "type": "string",
+          "path": "display_name"
+        },
+        {
+          "name": "address",
+          "type": "json",
+          "path": "address"
+        },
+        {
+          "name": "raw",
+          "type": "json",
+          "path": "$"
+        }
+      ]
+    },
+    {
+      "id": "tpl",
+      "type": "convert.template",
+      "kind": "builtin",
+      "title": "Where am I",
+      "pos": [
+        880,
+        140
+      ],
+      "values": {
+        "template": "At {{b}}, {{c}} the nearest address is:\n\n**{{a}}**"
+      }
+    },
+    {
+      "id": "view",
+      "type": "output.preview",
+      "kind": "builtin",
+      "title": "Preview",
+      "pos": [
+        1320,
+        80
+      ],
+      "values": {
+        "view": "markdown"
+      }
+    },
+    {
+      "id": "out",
+      "type": "output.result",
+      "kind": "builtin",
+      "title": "Output",
+      "pos": [
+        1320,
+        350
+      ],
+      "values": {
+        "name": "address"
+      }
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "lat",
+        "value"
+      ],
+      "to": [
+        "rev",
+        "lat"
+      ]
+    },
+    {
+      "from": [
+        "lon",
+        "value"
+      ],
+      "to": [
+        "rev",
+        "lon"
+      ]
+    },
+    {
+      "from": [
+        "rev",
+        "display_name"
+      ],
+      "to": [
+        "tpl",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "lat",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "lon",
+        "value"
+      ],
+      "to": [
+        "tpl",
+        "c"
+      ]
+    },
+    {
+      "from": [
+        "tpl",
+        "text"
+      ],
+      "to": [
+        "view",
+        "value"
+      ]
+    },
+    {
+      "from": [
+        "rev",
+        "address"
+      ],
+      "to": [
+        "out",
+        "value"
+      ]
+    }
+  ]
+}
