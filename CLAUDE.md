@@ -60,8 +60,8 @@ aeonium/ai.py          OpenAI/Ollama-compatible chat client, prompts, validate-a
                        loop (MAX_REPAIRS = 2)
 aeonium/describe.py    deterministic Markdown description of a workflow (no AI, offline)
 aeonium/templates/     Jinja2 (base.html, index.html)
-aeonium/static/js/     vanilla JS: app.js (canvas editor), ai.js, describe.js, preview.js,
-                       theme.js
+aeonium/static/js/     vanilla JS: app.js (canvas editor), ai.js, describe.js, api.js (REST panel:
+                       docs, curl/Python/JS snippet tester, call log), preview.js, theme.js
 nodes/                 node definitions: input/ convert/ output/ api/ user/ (59 files)
 workflows/             bundled library workflows (60 files, each with "category")
 workflows/customized/  workflows saved from the UI
@@ -73,6 +73,8 @@ tests/                 test_engine.py, test_library.py (unittest-style), test_ai
 - `GET /api/nodes`, `POST /api/nodes/reload`, `POST /api/nodes/install`, `DELETE /api/nodes/<type>`
 - `GET/POST /api/library`, `GET/PUT/DELETE /api/library/<id>`
 - `POST /api/run` — body is a workflow; streams NDJSON events, or one JSON object with `?stream=0`
+- `POST /api/wf/<id>/run` — run a saved workflow by library id; body `{"inputs": {node id or card
+  title: value}}` fills input cards (`engine.apply_inputs`)
 - `POST /api/describe` `{workflow}` → `{markdown}`
 - `POST /api/ai/generate` `{settings, mode: "create"|"edit", request, workflow?}` →
   `{workflow, summary, warnings, attempts, markdown}`

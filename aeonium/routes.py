@@ -6,7 +6,7 @@ from flask import (Blueprint, Response, abort, current_app, jsonify, render_temp
 
 from . import ai
 from .describe import describe
-from .engine import WorkflowError, execute
+from .engine import WorkflowError, apply_inputs, execute
 from .library import LibraryError, NotFound, sanitize
 from .registry import NodeError
 
@@ -136,11 +136,10 @@ def library_delete(wid):
     return jsonify(ok=True)
 
 
-@bp.post("/api/run")
-def run():
+def _run_response(workflow):
     """Streams NDJSON events. With ?stream=0 returns one JSON object (for scripts)."""
     try:
-        events = execute(request.get_json(), registry())
+        events = execute(workflow, registry())
     except WorkflowError as exc:
         return jsonify(error=str(exc)), 400
     if request.args.get("stream") == "0":
@@ -151,6 +150,30 @@ def run():
     lines = (json.dumps(event, ensure_ascii=False) + "\n" for event in events)
     return Response(stream_with_context(lines), mimetype="application/x-ndjson",
                     headers={"Cache-Control": "no-store"})
+
+
+@bp.post("/api/run")
+def run():
+    return _run_response(request.get_json())
+
+
+@bp.post("/api/wf/<wid>/run")
+def run_saved(wid):
+    """Run a saved workflow by its library id. The body may fill input cards:
+    {"inputs": {"node id or card title": value}}. Same response as /api/run."""
+    try:
+        workflow = library().get(wid)
+    except LibraryError as exc:
+        return lib_error(exc)
+    body = request.get_json(silent=True)
+    if body is None:
+        body = {}
+    if not isinstance(body, dict):
+        return jsonify(error='The body must be a JSON object like {"inputs": {...}}.'), 400
+    inputs = body.get("inputs") or {}
+    if not isinstance(inputs, dict):
+        return jsonify(error="'inputs' must be an object of {node id or card title: value}."), 400
+    return _run_response(apply_inputs(workflow, inputs))
 
 
 # ----------------------------------------------------------------------------- AI + description

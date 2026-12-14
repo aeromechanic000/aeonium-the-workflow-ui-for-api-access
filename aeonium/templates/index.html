@@ -23,6 +23,7 @@
     </div>
   </div>
   <button id="btn-describe" class="btn" type="button" data-tip="Explain how this workflow works, as Markdown (no AI needed)" aria-label="Workflow description">{{ icon('doc') }}<span>Describe</span></button>
+  <button id="btn-api" class="btn" type="button" data-tip="Call workflows from scripts: REST endpoints, ready-made code and a tester" aria-label="Workflow REST API">{{ icon('code') }}<span>API</span></button>
   <button id="btn-ai" class="btn" type="button" data-tip="Create or edit the workflow by describing it to an AI" aria-label="AI assistant">{{ icon('sparkle') }}<span>AI</span></button>
   <button id="btn-arrange" class="btn icon-only" type="button" data-tip="Tidy the layout: arrange nodes left to right" aria-label="Arrange nodes">{{ icon('arrange') }}</button>
   <button id="btn-fit" class="btn icon-only" type="button" data-tip="Fit all nodes in view" aria-label="Fit to view">{{ icon('fit') }}</button>
@@ -140,6 +141,79 @@
   </div>
 </dialog>
 
+<dialog id="api" class="wide api-dlg" aria-labelledby="api-title">
+  <div class="modal-head">
+    <strong id="api-title">Workflow REST API</strong>
+    <div class="seg" role="radiogroup" aria-label="API panel sections">
+      <button type="button" data-api-tab="intro" role="radio" aria-checked="true">Introduction</button>
+      <button type="button" data-api-tab="test" role="radio" aria-checked="false">Test</button>
+      <button type="button" data-api-tab="logs" role="radio" aria-checked="false">Logs <span id="api-log-count" class="n" hidden></span></button>
+    </div>
+    <span class="spacer"></span>
+    <button id="api-close" class="btn icon-only small" type="button" aria-label="Close API panel">{{ icon('x') }}</button>
+  </div>
+  <div class="api-body">
+    <section id="api-panel-intro" class="api-panel" aria-label="Introduction">
+      <p>Every workflow on this server is a REST endpoint. Call one from a script, a cron job or another app:
+      no login, and the keys come from the server's environment variables, so nothing secret travels in the request.</p>
+      <p class="muted">This server: <code id="api-base-url"></code> — the examples below use it.</p>
+      <h3>Endpoints</h3>
+      <div class="api-ep"><code>POST /api/wf/&lt;id&gt;/run</code><span>Run a saved workflow by its library id. The body is optional:
+        <code>{"inputs": {"node id or card title": value}}</code> fills input cards; anything left out keeps the saved values.
+        Find ids with <code>GET /api/library</code>.</span></div>
+      <div class="api-ep"><code>POST /api/run</code><span>Run any workflow JSON inline — the same format the Export button produces.
+        This is what the canvas Run button does.</span></div>
+      <div class="api-ep"><code>?stream=0</code><span>Without it the response is one JSON event per line (NDJSON: node running / done / error, then done).
+        With <code>?stream=0</code> you get a single JSON object: <code>{"ok": true, "outputs": {…}, "errors": {…}}</code>.
+        Named results come from Output cards.</span></div>
+      <h3>First example</h3>
+      <pre class="code" id="api-intro-example"></pre>
+      <p class="muted">Aeonium has no login. Bound to 127.0.0.1 it only accepts connections from this machine; if you bind it to
+      another address, anyone who can reach the port can run your workflows. Secrets are never printed in responses.</p>
+    </section>
+
+    <section id="api-panel-test" class="api-panel" aria-label="Test a call" hidden>
+      <div class="api-controls">
+        <label>Workflow
+          <select id="api-wf" aria-label="Workflow to call"></select>
+        </label>
+        <label class="chk"><input type="checkbox" id="api-stream" checked> use <code>?stream=0</code> (one JSON reply)</label>
+      </div>
+      <div id="api-inputs-box" class="api-inputs-box">
+        <label for="api-inputs">Inputs — a JSON object. Keys are node ids (the list below shows what is available).</label>
+        <textarea id="api-inputs" class="mono" rows="5" spellcheck="false"></textarea>
+        <div id="api-inputs-err" class="err-text" hidden></div>
+        <div id="api-input-list" class="api-input-list"></div>
+      </div>
+      <div class="api-langs seg" role="radiogroup" aria-label="Language">
+        <button type="button" data-api-lang="curl" role="radio" aria-checked="true">curl</button>
+        <button type="button" data-api-lang="python" role="radio" aria-checked="false">Python</button>
+        <button type="button" data-api-lang="js" role="radio" aria-checked="false">JavaScript</button>
+        <span class="spacer"></span>
+        <button id="api-copy" class="btn small" type="button">{{ icon('copy') }}<span>Copy</span></button>
+        <button id="api-reset" class="btn small" type="button" hidden>Reset to generated</button>
+      </div>
+      <textarea id="api-snippet" class="mono" spellcheck="false" aria-label="Code to call the workflow"></textarea>
+      <div class="api-actions">
+        <button id="api-run" class="btn primary" type="button">{{ icon('play') }}<span>Run test</span></button>
+        <span id="api-run-status" class="muted" role="status"></span>
+      </div>
+      <div id="api-response" hidden>
+        <div class="resp-head"><strong>Response</strong> <span id="api-resp-meta" class="muted"></span></div>
+        <pre class="code wrap" id="api-resp-body"></pre>
+      </div>
+    </section>
+
+    <section id="api-panel-logs" class="api-panel" aria-label="API call logs" hidden>
+      <div class="api-log-head">
+        <span class="muted">Workflow API calls made by this page (canvas runs and tests), newest first. Kept in this tab only.</span>
+        <button id="api-log-clear" class="btn small" type="button">Clear</button>
+      </div>
+      <div id="api-log-list"></div>
+    </section>
+  </div>
+</dialog>
+
 <dialog id="modal"><div class="modal-head"><strong id="modal-title"></strong>
   <button id="modal-close" class="btn icon-only small" type="button" aria-label="Close">{{ icon('x') }}</button></div>
   <div id="modal-body"></div></dialog>
@@ -152,5 +226,6 @@
 <script src="{{ url_for('static', filename='js/preview.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 <script src="{{ url_for('static', filename='js/describe.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
 <script src="{{ url_for('static', filename='js/ai.js') }}"></script>
 {% endblock %}

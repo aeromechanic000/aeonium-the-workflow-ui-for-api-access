@@ -54,6 +54,18 @@ def order(nodes: dict, incoming: dict) -> list:
     return result
 
 
+def apply_inputs(workflow: dict, inputs: dict) -> dict:
+    """Fill input cards for a scripted run. A key matches the node id first, then the card title."""
+    for node in workflow.get("nodes", []):
+        if node.get("kind") != "builtin" or not str(node.get("type", "")).startswith("input."):
+            continue
+        for key in (node.get("id"), node.get("title")):
+            if isinstance(key, str) and key in inputs:
+                node.setdefault("values", {})["value"] = inputs[key]
+                break
+    return workflow
+
+
 def run_builtin(op: str, values: dict, inputs: dict):
     value = values.get("value")
     if op in ("text", "secret"):

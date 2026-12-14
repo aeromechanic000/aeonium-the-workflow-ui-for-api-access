@@ -52,6 +52,7 @@ Try it: open **Library**, choose *City weather report*, and press **Run** (no ac
 | Library | 60 workflows in 7 categories, each showing the environment variables it needs. Opening one asks first if the canvas has unsaved changes. |
 | Save | `Ctrl+S` stores the canvas in **Customized** (files in `workflows/customized/`, without tokens). In the Library you can rename or delete saved workflows. |
 | Describe | A Markdown explanation of the workflow (see below). |
+| API | A window with the REST endpoints to call workflows from scripts, a curl/Python/JS code tester you can edit and run, and a log of the API calls (see below). |
 | AI | Create or edit a workflow from plain language (see below). |
 | Arrange | Tidies the layout into left-to-right columns. |
 | Export | A menu: *Workflow (.json)* or *Description (.md)*. **Import** opens a `.json` file. |
@@ -80,6 +81,23 @@ receives tokens, secrets or uploaded files. An invalid answer (unknown node, bad
 back with the problems and retried up to twice. Keys the model writes are discarded, and it can only refer to
 `{{env:NAME}}` keys that are allowed for that host. When an edited workflow keeps a card, its typed token or
 uploaded file is put back only if the card still talks to the same host.
+
+### Calling workflows from scripts
+
+Every saved workflow is a REST endpoint. The **API** button in the top bar opens a window with three
+tabs: an *Introduction* to the endpoints, a *Test* tab that builds editable curl, Python and JavaScript
+snippets for any library workflow (or the current canvas), runs them against this server and shows the
+response, and *Logs* listing every workflow API call this page has made.
+
+```bash
+# run a saved workflow by its library id, filling input cards by node id or card title
+curl -s -X POST 'http://127.0.0.1:10987/api/wf/std-city-weather/run?stream=0' \
+  -H 'Content-Type: application/json' -d '{"inputs": {"city": "Berlin"}}'
+# -> {"ok": true, "outputs": {"report": "..."}, "errors": {}}
+```
+
+Find ids with `GET /api/library`. Without `?stream=0` the response is streamed as NDJSON events, like
+`POST /api/run` (which takes a full workflow JSON inline).
 
 ### Workflow description
 
@@ -205,7 +223,9 @@ and optionally `description`, `note` (shown in amber) and `order`. Restart Aeoni
 The library API: `GET /api/library`, `GET /api/library/<id>`, and for saved workflows `POST /api/library`
 (`{name, workflow}`), `PUT /api/library/<id>` (`{name?, workflow?}`), `DELETE /api/library/<id>`.
 
-Other endpoints: `POST /api/describe` (`{workflow}` -> `{markdown}`), `POST /api/ai/generate`
+Other endpoints: `POST /api/wf/<id>/run` (`{"inputs": {node id or card title: value}}` -> runs a saved
+workflow, same response as `/api/run`), `POST /api/describe` (`{workflow}` -> `{markdown}`),
+`POST /api/ai/generate`
 (`{settings, mode: "create"|"edit", request, workflow?}` -> `{workflow, summary, warnings, attempts, markdown}`)
 and `POST /api/ai/test`.
 

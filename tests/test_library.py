@@ -211,5 +211,57 @@ class BundledWorkflowsRun(unittest.TestCase):
                 self.assertEqual(len([e for e in events if e.get("status") == "done"]), len(wf["nodes"]))
 
 
+class RunByIdApi(unittest.TestCase):
+    """POST /api/wf/<id>/run must run a saved workflow, with optional input overrides."""
+
+    @classmethod
+    def setUpClass(cls):
+        app = create_app()
+        app.config["TESTING"] = True
+        cls.client = app.test_client()
+        cls.app = app
+
+    def _mock_http(self, wf):
+        api_nodes = {n["api"]["url"].split("?")[0]: n for n in wf["nodes"] if n.get("api")}
+
+        def prefix_request(**kwargs):
+            for key in api_nodes:
+                head = key.split("{")[0]
+                if kwargs["url"].startswith(head) and (("{" in key) or kwargs["url"] == key):
+                    return BundledWorkflowsRun.fake_response({"url": key}, api_nodes)
+            raise AssertionError("unexpected URL " + kwargs["url"])
+        return mock.patch("aeonium.api_call.requests.request", side_effect=prefix_request)
+
+    def test_run_bundled_workflow(self):
+        wf = json.loads((ROOT / "workflows" / "morning-dashboard.json").read_text())
+        with self._mock_http(wf):
+            res = self.client.post("/api/wf/std-morning-dashboard/run?stream=0", json={})
+        self.assertEqual(res.status_code, 200)
+        body = res.get_json()
+        self.assertTrue(body["ok"])
+        self.assertIn("dashboard", body["outputs"])
+        self.assertEqual(body["errors"], {})
+
+    def test_inputs_by_id_and_by_title(self):
+        from aeonium.engine import apply_inputs
+        wf = {"nodes": [
+            {"id": "city", "type": "input.text", "kind": "builtin", "title": "City", "values": {"value": "x"}},
+            {"id": "n2", "type": "input.number", "kind": "builtin", "title": "Count", "values": {"value": 1}},
+        ], "links": []}
+        apply_inputs(wf, {"city": "Berlin", "Count": 7})
+        self.assertEqual(wf["nodes"][0]["values"]["value"], "Berlin")
+        self.assertEqual(wf["nodes"][1]["values"]["value"], 7)
+
+    def test_bad_requests(self):
+        res = self.client.post("/api/wf/std-no-such-one/run?stream=0", json={})
+        self.assertEqual(res.status_code, 404)
+        res = self.client.post("/api/wf/std-morning-dashboard/run?stream=0", data=json.dumps([]),
+                              content_type="application/json")
+        self.assertEqual(res.status_code, 400)
+        res = self.client.post("/api/wf/std-morning-dashboard/run?stream=0", json={"inputs": 5})
+        self.assertEqual(res.status_code, 400)
+        self.assertIn("inputs", res.get_json()["error"])
+
+
 if __name__ == "__main__":
     unittest.main()
