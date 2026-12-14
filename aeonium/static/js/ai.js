@@ -225,9 +225,11 @@
   function positions() { const m = {}; A.app.S.nodes.forEach(n => { m[n.id] = [n.pos[0], n.pos[1]]; }); return m; }
   const finish = (msg) => { st.result = null; paintResult(); paintGo(); $('#ai-prompt').value = ''; dlg.close(); A.app.toast(msg); };
 
-  function openOnly() {
+  async function openOnly() {
     const edit = st.resultKind === 'edit';
-    if (edit ? !confirm(`Replace “${A.app.S.name}” on the canvas with this version, without saving it to the library?`) : !A.app.confirmDiscard()) return;
+    if (edit ? !await A.app.uiConfirm(`Replace “${A.app.S.name}” on the canvas with this version, without saving it to the library?`,
+        { title: 'Open on canvas', ok: 'Replace it' })
+      : !await A.app.confirmDiscard()) return;
     const keep = edit ? positions() : null, wf = edit ? restoreLocal(clone(st.result.workflow)) : clone(st.result.workflow);
     if (edit) wf.name = A.app.S.name;
     A.app.loadGenerated(wf, { keep, libraryId: edit ? A.app.S.savedId : null });
@@ -237,7 +239,7 @@
   async function saveNew(rawName, isEdit) {
     const name = (rawName || '').trim().replace(/\s+/g, ' ');
     if (!name) return A.app.toast('Give the workflow a name.', true);
-    if (!A.app.confirmDiscard()) return;
+    if (!await A.app.confirmDiscard()) return;
     const keep = isEdit ? positions() : null;
     const wf = isEdit ? restoreLocal(clone(st.result.workflow)) : clone(st.result.workflow);
     wf.name = name;
@@ -256,7 +258,7 @@
     const msg = `Overwrite “${S.name}” with the AI's version?\n\n` + (S.savedId
       ? 'The copy saved in your Customized library will be replaced as well, and the old version cannot be restored.'
       : 'This workflow is not saved in your library, so the old version cannot be restored. Use “Save as new copy” to keep both.');
-    if (!confirm(msg)) return;
+    if (!await A.app.uiConfirm(msg, { title: 'Overwrite workflow', ok: 'Overwrite', danger: true })) return;
     const keep = positions(), wf = restoreLocal(clone(st.result.workflow));
     wf.name = S.name;
     A.app.loadGenerated(wf, { keep, libraryId: S.savedId });

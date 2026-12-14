@@ -158,9 +158,9 @@
       api ? el('button', { type: 'button', class: edit ? 'on' : '', text: 'Edit', title: 'Add, remove and configure fields', onclick: (e) => { e.stopPropagation(); edit ? editing.delete(n.id) : editing.add(n.id); renderNode(n); } }) : null,
       el('button', { type: 'button', text: '×', title: 'Remove node', 'aria-label': 'Remove node', onclick: (e) => { e.stopPropagation(); removeNode(n.id); } }));
     head.addEventListener('pointerdown', (e) => startDrag(e, n));
-    head.addEventListener('dblclick', (e) => {
+    head.addEventListener('dblclick', async (e) => {
       if (e.target.closest('button')) return;
-      const v = prompt('Node title', n.title);
+      const v = await uiPrompt('Rename node', n.title, { ok: 'Rename' });
       if (v && v.trim()) { n.title = v.trim().slice(0, 60); renderNode(n); changed(); }
     });
     dom.append(head);
@@ -533,7 +533,8 @@
   }
 
   async function uninstall(s) {
-    if (!confirm(`Uninstall "${s.title}"? Workflows that already use it keep working.`)) return;
+    if (!await uiConfirm(`Uninstall "${s.title}"? Workflows that already use it keep working.`,
+      { title: 'Uninstall node', ok: 'Uninstall', danger: true })) return;
     try { setSpecs(await http('/api/nodes/' + encodeURIComponent(s.type), 'DELETE')); toast('Node uninstalled'); }
     catch (e) { toast(e.message, true); }
   }
@@ -543,6 +544,39 @@
   function openModal(title, content) { $('#modal-title').textContent = title; $('#modal-body').replaceChildren(content); modal.showModal(); }
   $('#modal-close').addEventListener('click', () => modal.close());
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+
+  /* In-app replacements for window.confirm / window.prompt, styled like the rest of the UI. */
+  function uiConfirm(message, opts = {}) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (!done) { done = true; resolve(v); } };
+      modal.addEventListener('close', () => finish(false), { once: true });   // Esc or backdrop
+      const yes = el('button', { class: 'btn ' + (opts.danger ? 'danger' : 'primary'), type: 'button',
+        text: opts.ok || 'OK', onclick: () => { modal.close(); finish(true); } });
+      const no = el('button', { class: 'btn', type: 'button', text: 'Cancel', onclick: () => { modal.close(); finish(false); } });
+      openModal(opts.title || 'Please confirm', el('div', { class: 'msg-box' },
+        el('p', { text: message }), el('div', { class: 'row' }, no, yes)));
+      yes.focus();
+    });
+  }
+
+  function uiPrompt(title, value = '', opts = {}) {
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (v) => { if (!done) { done = true; resolve(v); } };
+      const input = el('input', { type: 'text', value, maxLength: opts.maxLength || 80, spellcheck: false, 'aria-label': title });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); modal.close(); finish(input.value); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); modal.close(); finish(null); }
+      });
+      modal.addEventListener('close', () => finish(null), { once: true });
+      const ok = el('button', { class: 'btn primary', type: 'button', text: opts.ok || 'Save',
+        onclick: () => { modal.close(); finish(input.value); } });
+      const cancel = el('button', { class: 'btn', type: 'button', text: 'Cancel', onclick: () => { modal.close(); finish(null); } });
+      openModal(title, el('div', { class: 'msg-box' }, input, el('div', { class: 'row' }, cancel, ok)));
+      input.focus(); input.select();
+    });
+  }
 
   function nodeToSpec(n) {
     const api = clone(n.api); scrub(api);
@@ -729,8 +763,10 @@
     else if (S.dirty && S.nodes.length) { text = 'Not saved to library'; warn = true; }
     chip.hidden = !text; chip.textContent = text; chip.classList.toggle('warn', warn);
   }
-  function confirmDiscard() {
-    return !S.dirty || !S.nodes.length || confirm('This workflow has changes that are not saved to the library. Continue and leave them behind?\n\nTip: Save keeps it in Customized, Export downloads a file.');
+  async function confirmDiscard() {
+    return !S.dirty || !S.nodes.length || await uiConfirm(
+      'This workflow has changes that are not saved to the library. Continue and leave them behind?\n\nTip: Save keeps it in Customized, Export downloads a file.',
+      { title: 'Unsaved changes', ok: 'Leave them behind' });
   }
 
   /* ------------------------------------------------------------------ run */
@@ -805,13 +841,13 @@
 
   $('#wf-name').addEventListener('input', (e) => { S.name = e.target.value; changed(); });
   $('#btn-fit').addEventListener('click', fit);
-  $('#btn-new').addEventListener('click', () => { if (confirmDiscard()) load({ aeonium: '1.0', name: 'Untitled workflow', nodes: [], links: [] }); });
+  $('#btn-new').addEventListener('click', async () => { if (await confirmDiscard()) load({ aeonium: '1.0', name: 'Untitled workflow', nodes: [], links: [] }); });
   $('#btn-import').addEventListener('click', () => $('#file-import').click());
   $('#file-import').addEventListener('change', async (e) => {
     const f = e.target.files[0]; e.target.value = '';
     if (!f) return;
     if (f.size > 40 * 1024 * 1024) return toast('That file is too large.', true);
-    if (!confirmDiscard()) return;
+    if (!await confirmDiscard()) return;
     try { load(JSON.parse(await f.text())); toast('Imported ' + S.name); } catch (err) { toast(err.message, true); }
   });
   function download(text, filename, type) {
@@ -921,7 +957,8 @@
   }
 
   async function deleteSaved(item) {
-    if (!confirm(`Delete “${item.name}” from Customized? This cannot be undone.`)) return;
+    if (!await uiConfirm(`Delete “${item.name}” from Customized? This cannot be undone.`,
+      { title: 'Delete workflow', ok: 'Delete', danger: true })) return;
     try {
       await http('/api/library/' + encodeURIComponent(item.id), 'DELETE');
       if (S.savedId === item.id) { S.savedId = null; S.savedName = ''; saveDraft(); paintChip(); }
@@ -931,7 +968,7 @@
   }
 
   async function openFromLibrary(item) {
-    if (!confirmDiscard()) return;
+    if (!await confirmDiscard()) return;
     try {
       const wf = await http('/api/library/' + encodeURIComponent(item.id));
       load(wf, { libraryId: item.custom ? item.id : null });
@@ -983,7 +1020,7 @@
   $('#btn-save').addEventListener('click', openSave);
 
   // Shared with describe.js and ai.js
-  A.app = { S, http, toast, load, serialize, confirmDiscard, paintChip, saveDraft, openModal, closePopovers, arrange, fit, loadGenerated, slug, download, changed };
+  A.app = { S, http, toast, load, serialize, confirmDiscard, uiConfirm, uiPrompt, paintChip, saveDraft, openModal, closePopovers, arrange, fit, loadGenerated, slug, download, changed };
 
   /* ------------------------------------------------------------------ start */
   (async function init() {
