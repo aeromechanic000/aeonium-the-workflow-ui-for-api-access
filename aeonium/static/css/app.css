@@ -346,7 +346,7 @@ dialog.ai-dlg[open] { display: flex; flex-direction: column; }
 @media (max-width: 760px) { .ai-grid { grid-template-columns: 1fr; } .modal-head .seg.two { min-width: 0; } #desc-copy span, #desc-download span { display: none; } }
 
 /* ---------------------------------------------------------------- workflow REST API panel */
-dialog.api-dlg[open] { display: flex; flex-direction: column; }
+dialog.api-dlg[open] { display: flex; flex-direction: column; height: min(800px, 88vh); }
 .api-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 20px; }
 .api-panel { display: flex; flex-direction: column; gap: 10px; max-width: 860px; }
 .api-panel h3 { margin: 10px 0 0; font-size: 14px; }
@@ -366,7 +366,8 @@ dialog.api-dlg[open] { display: flex; flex-direction: column; }
 .api-in { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; border: 1px solid var(--border); background: var(--panel-2); border-radius: 99px; padding: 2px 9px; color: var(--muted); }
 .api-langs { margin-top: 2px; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
 .api-langs .btn { justify-self: end; }
-#api-snippet { resize: vertical; min-height: 170px; }
+#api-panel-test { height: 100%; }
+#api-snippet { resize: vertical; flex: 1; min-height: 220px; }
 .api-actions { display: flex; gap: 12px; align-items: center; }
 .resp-head { display: flex; gap: 10px; align-items: baseline; border-top: 1px solid var(--border); padding-top: 8px; }
 #api-resp-body { background: var(--input); border: 1px solid var(--border); border-radius: 8px; padding: 10px; max-height: 300px; }
